@@ -1,0 +1,110 @@
+# Cairn
+
+Cairn is a Next.js app with a private patient-owned record wallet at `/wallet` and a public price comparison at `/prices`. The pricing sample runs without credentials. The wallet uses Supabase Auth, Postgres, and Storage. [Live demo on Vercel](https://cairn-six-neon.vercel.app/)
+
+## Clinical review prototype
+
+- `/wallet/clinical` consolidates the signed-in owner's wallet records by record date. Each entry opens the wallet record with its source and any saved extracted text. The flagging prototype runs on the fictional records at `/clinical-demo`.
+- The sample uses rule-based NLP with explicit assertion cues, inspired by [ConText](https://pmc.ncbi.nlm.nih.gov/articles/PMC2757457/). It compares matching subjects across separate records dated the same day. It looks for confirmed versus ruled-out diagnoses, use versus hold/stop/avoid treatment plans, and changed dose, route, or frequency for the same named medication. Medication comparison distinguishes these fields as in [HL7 FHIR MedicationRequest](https://hl7.org/fhir/R5/medicationrequest.html) and normalizes equivalent mass units. The parser covers a limited set of English note patterns.
+- The checklist quotes the source passages for clinician discussion. Date matching cannot establish overlapping treatment periods, and a difference alone cannot establish clinical significance. Validate extraction and flagging against authorized, clinician-annotated hospital records before enabling flagging for patient records.
+
+## Run locally
+
+Use Node.js 24 and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [Cairn locally](http://localhost:3000). To connect Supabase, create a local `.env.local` with the variable names documented below.
+
+## Set up Supabase
+
+1. Create a dedicated Supabase project for Cairn. Use a separate project for preview or development environments that need a database.
+2. In the dashboard's **Connect** dialog, copy the project URL and the publishable key. A legacy **anon** key also works. Put them in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`. Restart the dev server after changing these. [Supabase SSR setup](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
+3. In **Authentication → URL Configuration**, set **Site URL** to the stable production `https://<project>.vercel.app` URL. Use `http://localhost:3000` for a local project. Enable the Email provider and **Allow new users to sign up**. Keep anonymous sign-ins disabled. Set Supabase’s minimum password length to at least 15 to cover direct Auth requests. Keep **Confirm email** enabled for the hosted wallet so owners can share with verified recipients. For public confirmation email, configure custom SMTP or a Send Email hook and keep Supabase’s standard `{{ .ConfirmationURL }}` link in the confirmation email. Supabase verifies the address and returns the user to the Site URL. [Supabase password sign-in](https://supabase.com/docs/guides/auth/passwords) · [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+4. From the project root, initialize the Supabase CLI once, authenticate, and apply the migrations. Replace `YOUR_PROJECT_REF` with your project reference. [Supabase migrations](https://supabase.com/docs/guides/deployment/database-migrations)
+
+   ```sh
+   npx supabase init
+   npx supabase login
+   npx supabase link --project-ref YOUR_PROJECT_REF
+   npx supabase db push --remote
+   ```
+
+5. In **Database → Extensions**, verify `vector` is enabled. The migration installs pgvector in `extensions` on a fresh project. Embedding dimensions and indexes can be chosen when a model and retrieval requirements exist. [pgvector](https://supabase.com/docs/guides/database/extensions/pgvector)
+6. In **Table Editor**, verify RLS is enabled on `wallet_records` and `wallet_consents`. The pricing catalog tables are public and read-only. Their rows contain published prices with source URLs and dates. [Postgres RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
+7. In **Storage**, verify `cairn-records` is private, has a 6 MB cap, and accepts PDF, JPEG, PNG, and WebP. The upload policy requires a reservation on an owner-scoped path. Cairn downloads originals through the uncached S3 endpoint using the signed-in account’s JWT. The policy permits only `GetObject` for owners and active consent recipients. [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) · [S3 session-token authentication](https://supabase.com/docs/guides/storage/s3/authentication#session-token)
+
+## Wallet and consent
+
+- Create an account at `/sign-up`. Supabase enforces its Auth rate limits, including for direct requests to Auth. With the public key, Supabase can apply its request limit to Cairn’s server address. Cairn sends accepted and duplicate requests to `/sign-in` with the same instructions. Sign in after confirming your email, or immediately if confirmation is disabled in development. [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
+
+- Add a PDF or a photo of a paper report, optionally captured with a phone camera. Record type, source, date when known, and page count are saved in Postgres. The original is reserved and uploaded to `cairn-records/<account UUID>/<record UUID>`, then finalized. An interrupted upload can be resumed with the same original. The wallet uses the signed-in patient's private Supabase storage. On-device processing is available during import, and the long-term wallet requires a network connection.
+- PDF.js counts pages and reads embedded text. Scanned pages and photos can use English Tesseract.js OCR. Worker code, fonts, and the model are copied from npm packages at dev and build time and served from the Cairn origin. Recognition runs in the browser. Extracted text is optional, editable before saving, and capped at 80,000 characters. PDFs are limited to 40 pages and must be unlocked. [PDF.js examples](https://mozilla.github.io/pdf.js/examples/) · [Tesseract.js API](https://github.com/naptha/tesseract.js/blob/master/docs/api.md)
+- The owner chooses one record, supplies a verified Cairn account email and purpose, selects 1 hour, 24 hours, or 7 days, and explicitly confirms. The grant binds to the recipient's account UUID and covers the original, metadata, and any saved extracted text. There is one active grant per record and recipient. Reconsenting after expiry or revocation replaces that pair's previous grant with a new ID.
+- Recipients find active shares under **Shared with me**. RLS rechecks access for each record read and authenticated download. Expiry and revocation stop future Cairn access. A recipient may keep a copy already downloaded. Cairn does not send a share email or create bearer download links.
+- Use synthetic data for development and hosting checks. The wallet currently supports owner uploads, viewing, downloading, and consent management. Record deletion and account retention workflows need a coordinated Storage and database lifecycle.
+
+### ABDM and ABHA alignment
+
+The Cairn account UUID is a local patient identifier. The email address is used for sign-in and to resolve a consent recipient. The app does not issue, verify, or store an ABHA number or ABHA address. Patient-submitted files retain user-entered provenance and are not represented as hospital-issued ABDM records.
+
+The wallet follows the PHR pattern of patient-controlled copies. Cairn records consent scope, recipient, purpose, grant time, expiration, and revocation. This is a local consent model for Cairn accounts. Production exchange with ABDM would use authorized ABHA linking and the official HIE-CM exchange with participating HIPs and HIUs, including applicable consent artefacts and ABDM FHIR profiles. [NHA HIP/HIU guidance](https://abdm.gov.in/strapicms/uploads/HIP_HIU_Guidelines_f85df336ec.pdf) · [NHA ABHA and PHR overview](https://abdm.gov.in/strapicms/uploads/ABHA_Brochure_Piano_final_b972459053.pdf)
+
+## Price comparison
+
+The sample links each observation to its original pharmacy listing or public schedule. The application prefers the Supabase catalog and falls back to the same bundled sample when the catalog is unavailable. The sample is dated and has no live quotes, stock checks, or embeddings. Cairn processes catalog lookups on the server using read-only data and submits search terms in the request body. Quote amounts stay in the browser.
+
+- **Medicine prices.** Compare the exact product and pack across sellers. The estimated normal band is the 20th through 80th percentile of the latest unconditional pack observation per seller, with a three-seller minimum. The interface shows the median, observed range, and snapshot dates. Order-minimum offers, PMBI scheme prices, and NPPA ceilings are excluded from the estimate. NPPA ceilings are separate per-unit regulatory references with tax context.
+- **Generic comparisons.** Match the published ingredient, strength, dosage form, route, release type, and pack size. Savings are exact differences in paise between the dated listed prices. PMBI documents batch testing. Matching label fields and scheme quality controls do not establish bioequivalence for a particular product pair. [PMBI quality FAQ](https://www.janaushadhi.gov.in/faq) · [CDSCO bioequivalence guidance](https://www.cdsco.gov.in/opencms/opencms/en/bioequi_bioavail/)
+- **Procedures.** Match the CGHS package code, city tier, and package scope. The range spans published facility classes within the selected tier. It is a reimbursement benchmark for covered care. It does not represent private self-pay market prices. [CGHS 2025 schedule](https://dtl.gov.in/WriteReadData/userfiles/file/CGHS%20rate%20list%202025_merged.pdf)
+- **Quote flags.** Figures above the upper estimate or benchmark are flagged for review. The tool cannot determine whether a charge is unlawful or recommend treatment, a medicine, or a substitution.
+
+The dated rows are in `lib/pricing/catalog.json` and the price-catalog migration. Keep the bundled and seeded versions in sync. Add source and price scope for each future observation.
+
+## Triage assist
+
+Open `/triage` to review a preloaded fictional adult case. Choose a different sample to see its suggestion and decision points, or use the manual option to enter synthetic findings and vitals. The server validates manual numeric inputs against the demo bounds before applying the same rules. Only structured fields and a flag indicating whether the complaint was provided are submitted. Complaint text and review reasons stay in the browser. Explicitly select a final ESI level. Changing the suggestion or selecting a level after reassessment requires a reason. Changing the case or editing the intake clears the prior review. Final simulated acuity exists only in the page. The exercise does not change a record, set a queue priority, or give treatment advice.
+
+- The prototype implements adult decision points A–D from the Emergency Nurses Association's ESI v5 handbook. Clinicians enter the lifesaving and high-risk findings and estimate distinct resource types. Point D checks adult heart rate, respiratory rate and oxygen saturation thresholds for every resource-based level. A flagged value puts the suggestion on hold for reassessment. Blood pressure and temperature are collected for context and have no separate numeric scoring rules in this prototype. Chief-complaint text stays available for human review. [ENA handbook, chapters 2–6 and appendix B](https://d1w2w5dpazlk1u.cloudfront.net/ENA/pdf/729e51c2-2e61-4a39-ba83-441d729c71d1.pdf)
+- The KATE retrospective study evaluated machine learning and clinical NLP for ESI prediction. The prospective HopScore evaluation studied how nurses used a separate outcomes-based e-triage recommendation. Cairn uses transparent rules for this synthetic exercise. Clinical use requires validation with an emergency department partner, including assessment of undertriage, overtriage and clinician overrides. [KATE study](https://www.jenonline.org/article/S0099176720303767/pdf) · [HopScore evaluation](https://digital.ahrq.gov/sites/default/files/docs/citation/r21hs023641-levin-final-report-2018.pdf)
+
+## Vercel
+
+Use the **Next.js** preset, repository root, and Node.js 24. The default install and build commands generate the local PDF and OCR assets. Use the Vercel-generated `vercel.app` URL. [Next.js on Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs)
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Root Supabase project URL, such as `https://<project-ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable key or legacy `anon` key for the same project |
+| `SUPABASE_STORAGE_REGION` | Hosted Supabase project region for uncached downloads. The local CLI uses `local` automatically. |
+| `SUPABASE_STORAGE_ANON_KEY` | Same-project legacy `anon` key for S3 session authentication. You can omit it when `NEXT_PUBLIC_SUPABASE_ANON_KEY` already contains that legacy key. |
+
+For local development, use `.env.local`. On Vercel, configure Production and any Preview that uses the wallet. Apply the migrations to each target database and redeploy after changing the configuration. The public pricing and fictional clinical demos run without credentials. Cairn uses only public project keys and user sessions. [Vercel environment variables](https://vercel.com/docs/environment-variables) · [Supabase SSR setup](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
+
+Verify a preview on its generated URL before publishing production. For a checkout without a connected Git repository, link the existing Vercel project, run `npx vercel deploy` for a preview, then run `npx vercel --prod` for production. [Deploying from the Vercel CLI](https://vercel.com/docs/projects/deploy-from-cli)
+
+## Design and registry
+
+`styles/tokens.css` defines Cairn's palette, surface levels, radius geometry, and font roles. `styles/globals.css` applies them and exposes semantic Tailwind utilities. `AGENTS.md` is the rulebook.
+
+Bklit UI is a shadcn source registry. `components.json` configures `@bklit` at `https://ui.bklit.com/r/{name}.json`. The shared page title and pricing controls use the installed `@bklit/utils` class-merging helper. [Bklit installation](https://github.com/bklit/bklit-ui/blob/main/skills/bklit-ui/rules/installation.md)
+
+## Verification
+
+```sh
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+The database tests run the migrations in PGlite with pgvector and minimal Auth and Storage stand-ins. They cover reservation, owner scope, consent restrictions, revocation and expiry, and pricing catalog parity. Pricing tests cover exact pack ranking, percentile bands, generic matching, quote parsing, and procedure tiers.
+
+For hosted verification with two synthetic accounts, confirm a PDF or photo can be uploaded and downloaded by its owner. Confirm the second account cannot see it, can read and download after consent, and loses access on revoke or expiry. Verify signed URL creation fails with a recipient session. Use each user's token with the public browser key, since the Supabase dashboard administrator view bypasses RLS.
+
+## Graphify
+
+The PyPI package is `graphifyy` and its executable is `graphify`. Install it separately with `uv tool install graphifyy`. Use `uv tool install 'graphifyy[sql]'` to include the migration parser. Run a structural refresh from the project root with `graphify extract . --code-only` and generate the report and HTML with `graphify cluster-only . --no-label`. Generated artifacts are in `graphify-out/`. [Graphify upstream](https://github.com/Graphify-Labs/graphify)

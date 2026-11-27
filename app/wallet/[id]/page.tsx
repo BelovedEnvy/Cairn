@@ -1,0 +1,105 @@
+import { Download } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
+import { PageTitle } from "@/components/ui/page-title";
+import { ConsentForm } from "@/components/wallet/consent-form";
+import { UploadForm } from "@/components/wallet/upload-form";
+import { WalletLink } from "@/components/wallet/wallet-link";
+import { icon } from "@/lib/design/icon";
+import { accessDate, hasAccessEnded, isRecordId, recordDate, recordKinds } from "@/lib/wallet/records";
+import { requireWalletSession } from "@/lib/wallet/session";
+
+async function grant(record: string, _previous: string, form: FormData): Promise<string> {
+  "use server";
+  const { supabase } = await requireWalletSession();
+  const email = String(form.get("email") ?? "").trim();
+  const purpose = String(form.get("purpose") ?? "").trim();
+  const hours = Number(form.get("hours"));
+  if (!isRecordId(record) || !email.includes("@") || email.length > 254 || !purpose
+    || purpose.length > 200 || ![1, 24, 168].includes(hours) || form.get("confirm") !== "yes") {
+    return "Enter the recipient and purpose, choose a duration, and confirm consent.";
+  }
+  const { error } = await supabase.rpc("grant_wallet_consent", {
+    p_record: record, p_recipient_email: email, p_purpose: purpose, p_hours: hours, p_confirmed: true,
+  });
+  if (error) return error.code === "22023" ? error.message : "Access could not be granted. Try again.";
+  redirect(`/wallet/${record}?status=shared#sharing`);
+}
+
+async function revoke(record: string, consent: string) {
+  "use server";
+  const { supabase } = await requireWalletSession();
+  if (!isRecordId(record) || !isRecordId(consent)) notFound();
+  const { data, error } = await supabase.rpc("revoke_wallet_consent", { p_consent: consent });
+  redirect(`/wallet/${record}?status=${error || !data ? "revoke-failed" : "revoked"}#sharing`);
+}
+
+export default async function RecordDetail({ params, searchParams }: PageProps<"/wallet/[id]">) {
+  const { id } = await params;
+  if (!isRecordId(id)) notFound();
+  const { supabase, userId } = await requireWalletSession();
+  const { data: record, error } = await supabase.from("wallet_records").select("*").eq("id", id).maybeSingle();
+  if (error) throw new Error("The record could not be loaded.");
+  if (!record) notFound();
+  const owned = record.owner_id === userId;
+  const { status } = await searchParams;
+  const { data: grants, error: grantsError } = await supabase.from("wallet_consents")
+    .select("id,recipient_email,purpose,expires_at,revoked_at").eq("record_id", id)
+    .order("granted_at", { ascending: false });
+  // Recipient visibility is determined by RLS. Recheck after reading the record to catch a concurrent revoke.
+  if (!owned && !grants?.length) notFound();
+  return (
+    <div className="wallet-flow">
+      <WalletLink className="wallet-back" href={owned ? "/wallet" : "/wallet/shared"}>{owned ? "Back to my records" : "Back to shared records"}</WalletLink>
+      <div className="wallet-heading">
+        <div><PageTitle>{record.title}</PageTitle><p>{recordKinds[record.kind]}</p></div>
+        {record.ready_at && <a href={`/wallet/${id}/original`} className="wallet-button wallet-button-primary"><Download {...icon} aria-hidden="true" /> Download original</a>}
+      </div>
+      <dl className="wallet-panel wallet-facts">
+        <div><dt>Record date</dt><dd>{recordDate(record.record_date)}</dd></div>
+        <div><dt>Source</dt><dd>{record.source ?? "Source unknown"}</dd></div>
+        <div><dt>Pages</dt><dd>{record.page_count ?? "Unknown"}</dd></div>
+      </dl>
+      {!owned && grants?.[0] && <section className="wallet-panel wallet-flow">
+        <h2>Shared access</h2>
+        <p>{grants[0].purpose}</p>
+        <p className="wallet-muted">Access ends {accessDate(grants[0].expires_at)}</p>
+      </section>}
+      {owned && record.file_type && !record.ready_at && <section className="wallet-flow wallet-narrow">
+        <h2>Finish uploading the original</h2>
+        <p className="wallet-muted">This record stays private while its original is pending.</p>
+        <UploadForm ownerId={userId} pending={{ id, object_path: record.object_path, file_sha256: record.file_sha256, file_type: record.file_type }} />
+      </section>}
+      {record.extracted_text && <section className="wallet-panel wallet-flow">
+        <h2>Extracted text</h2>
+        <p className="wallet-muted">Check the original for spelling, units, and values.</p>
+        <div className="wallet-transcript">{record.extracted_text}</div>
+      </section>}
+      {owned && record.ready_at && <section className="wallet-panel wallet-flow" id="sharing">
+        <h2>Share this record</h2>
+        {status === "shared" && <p role="status">Access granted. The recipient can find the record under Shared with me.</p>}
+        {status === "revoked" && <p role="status">Future access revoked.</p>}
+        {status === "revoke-failed" && <p role="alert" className="wallet-error">Access could not be revoked. It may have already ended.</p>}
+        {grantsError ? <p role="alert" className="wallet-error">Sharing status could not be loaded.</p>
+          : Boolean(grants?.length) && <ul className="wallet-consents">
+            {grants?.map(consent => {
+              const expired = hasAccessEnded(consent.expires_at);
+              return <li key={consent.id}>
+                <div><strong>{consent.recipient_email}</strong>
+                  <p>{consent.purpose}</p>
+                  <p className="wallet-muted">{consent.revoked_at ? `Revoked ${accessDate(consent.revoked_at)}`
+                    : `${expired ? "Expired" : "Access ends"} ${accessDate(consent.expires_at)}`}</p>
+                </div>
+                {!expired && !consent.revoked_at && <form action={revoke.bind(null, id, consent.id)}>
+                  <button className="wallet-button">Revoke access</button>
+                </form>}
+              </li>;
+            })}
+          </ul>}
+        <details className="cairn-disclosure" open={!grants?.length}>
+          <summary>Set consent terms</summary>
+          <ConsentForm action={grant.bind(null, id)} recordTitle={record.title} includesText={Boolean(record.extracted_text)} />
+        </details>
+      </section>}
+    </div>
+  );
+}

@@ -1,0 +1,4 @@
+graphify-out/
+.env*
+public/wallet-assets/
+*.tsbuildinfo

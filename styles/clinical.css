@@ -1,0 +1,54 @@
+@layer components {
+  .clinical-review-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .clinical-stack { display: grid; gap: var(--space-2); }
+  .clinical-notice p { max-inline-size: 78ch; }
+  .clinical-checklist, .clinical-timeline { list-style: none; }
+  .clinical-checklist { gap: var(--inset-nested); }
+  .clinical-review-grid { margin-block-start: var(--space-2); }
+
+  .clinical-check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 2.75rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .clinical-evidence {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--inset-nested);
+    margin-block-start: var(--space-2);
+  }
+
+  .clinical-evidence figure {
+    align-content: start;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+
+  .clinical-evidence figcaption span { display: block; font-size: 0.875rem; }
+  .clinical-evidence a { color: var(--primary); font-weight: 550; text-decoration: underline; text-underline-offset: 0.2em; }
+  .clinical-timeline li { gap: 0; padding-block-end: 0.75rem; }
+  .clinical-timeline li + li { border-block-start: 1px solid var(--border); }
+  .clinical-timeline li:last-child { padding-block-end: 0; }
+  .clinical-timeline li:target summary { text-decoration: underline; }
+  .clinical-timeline .wallet-transcript { margin-block-end: var(--space-2); }
+  .clinical-timeline .wallet-muted { font-size: 0.875rem; }
+
+  @media (max-width: 52rem) {
+    .clinical-review-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 34rem) {
+    .clinical-evidence { grid-template-columns: 1fr; }
+  }
+}

@@ -1,0 +1,16 @@
+/node_modules/
+/.next/
+/.vercel/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+/supabase/.env
+/next-env.d.ts
+*.tsbuildinfo
+/supabase/.temp/
+/supabase/.branches/
+/public/wallet-assets/
+/graphify-out/

@@ -1,0 +1,71 @@
+@layer components {
+  .triage-space { padding-block: 2rem; max-inline-size: 54rem; }
+
+  .triage-boundary {
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--primary);
+    color: var(--secondary-foreground);
+    max-inline-size: 86ch;
+  }
+
+  .triage-workbench { display: grid; gap: 1rem; min-inline-size: 0; }
+
+  .triage-panel, .triage-intake { display: grid; gap: 1rem; }
+  .triage-panel-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: 1rem; }
+  .triage-sample { gap: var(--space-2); max-inline-size: 32rem; }
+  .triage-mode { color: var(--primary); text-decoration: underline; text-underline-offset: 0.25em; }
+  .triage-panel textarea { resize: vertical; }
+  .triage-panel input[type="number"] { text-align: end; }
+
+  .triage-demographics, .triage-vitals { display: grid; gap: 1rem; align-items: start; }
+  .triage-demographics { grid-template-columns: minmax(0, 1fr) minmax(6rem, 8rem); }
+  .triage-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .triage-fields { display: grid; gap: 0.75rem; min-inline-size: 0; }
+  .triage-fields legend { margin-block-end: 0.5rem; font-size: 1.125rem; font-weight: 500; }
+  .triage-help { font-size: 0.875rem; }
+
+  .triage-outcome {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: var(--inset-nested);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-nested);
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .triage-outcome strong { font-size: clamp(1.375rem, 5vw, 2rem); font-weight: 500; line-height: 1.25; text-align: end; white-space: nowrap; }
+  .triage-reasoning ol { margin-block-start: 0.5rem; }
+  .triage-reasoning li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .triage-point { color: var(--primary); font-weight: 500; text-align: end; }
+  .triage-reasoning li p + p { margin-block-start: 0.25rem; font-size: 0.875rem; }
+  .triage-sources { display: grid; gap: 0.5rem; margin-block-start: var(--space-2); font-size: 0.875rem; }
+  .triage-sources h2 { color: var(--foreground); }
+  .triage-sources ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .triage-sources a { color: var(--primary); font-weight: 550; text-decoration: underline; text-underline-offset: 0.25rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .triage-suggestion { animation: triage-suggestion-in 210ms ease-in-out; }
+    .triage-intake { animation: cairn-enter 180ms ease-in-out; }
+  }
+
+  @keyframes triage-suggestion-in {
+    0% { opacity: 0; transform: translate(-2px, 6px); }
+    75% { opacity: 1; transform: translate(0, -1px); }
+    100% { opacity: 1; transform: translate(0, 0); }
+  }
+
+  @media (max-width: 32rem) {
+    .triage-demographics { grid-template-columns: minmax(0, 1fr); }
+    .triage-vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
