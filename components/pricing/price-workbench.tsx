@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { useActionState, useState, type ReactNode } from "react";
 import { icon } from "@/lib/design/icon";
 import { parseQuote, priceSearchLimit, quotePosition, type Band, type DrugPrice, type PriceLookup, type Tier } from "@/lib/pricing/compare";
+import { medicineReference } from "@/lib/pricing/medicine-reference";
 import { cn } from "@/lib/utils";
 import { recordDate } from "@/lib/wallet/records";
 
@@ -52,6 +53,33 @@ function PriceDetails({ label, children }: { label: string; children: ReactNode 
     <summary>{label}<ChevronDown {...icon} aria-hidden="true" /></summary>
     <div className="price-detail-body">{children}</div>
   </details>;
+}
+
+function MedicineInformation({ id }: { id: string }) {
+  const reference = medicineReference(id);
+  const fields = [
+    ["Side effects", reference?.effects],
+    ["What to do", reference?.response],
+    ["What to avoid or flag", reference?.cautions],
+    ["Key interactions", reference?.interactions],
+  ] as const;
+  return <PriceDetails label="Medicine information">
+    <p>This is general reference information, not medical advice. Confirm with your doctor or pharmacist before starting, stopping, or combining medicines.</p>
+    <dl className="clinical-stack">
+      {fields.map(([label, value]) => <div key={label}>
+        <dt className="font-medium">{label}</dt>
+        <dd>{value ?? "Information unavailable. Ask your pharmacist."}</dd>
+      </div>)}
+    </dl>
+    {reference && <div className="clinical-stack">
+      <p className="wallet-muted">Selected references. For combination medicines, some links cover one ingredient. Check the leaflet for your exact product.</p>
+      <ul role="list">
+        {reference.sources.map(url => <li key={url}>
+          <Source url={url} label={new URL(url).hostname.replace(/^www\./, "")} />
+        </li>)}
+      </ul>
+    </div>}
+  </PriceDetails>;
 }
 
 function QuoteCheck({ band, unit, benchmark }: { band: Band | null; unit: string; benchmark: boolean }) {
@@ -103,13 +131,18 @@ function MedicinePrices({ drug, listings, band, others, ceiling, savings }: Medi
         {listings.length > listingLimit && <PriceDetails label="Show more listed prices">
           <PriceRows rows={listings.slice(listingLimit)} />
         </PriceDetails>}
+      </div> : others.length > 0 ? <div>
+        <h3 className="trail-start">Published price references</h3>
+        <PriceRows rows={others} />
+        <p className="wallet-muted">Confirm current prices with the pharmacy.</p>
       </div> : <div className="clinical-stack">
         <p className="trail-start wallet-muted">No comparable retail listings in this sample.</p>
         <a className="wallet-button" href="#price-selection">Choose another pack</a>
       </div>}
     </section>
     <section className="price-extras" aria-label="More price details">
-      {others.length > 0 && <PriceDetails label="Other published prices"><PriceRows rows={others} /></PriceDetails>}
+      <MedicineInformation id={drug.id} />
+      {listings.length > 0 && others.length > 0 && <PriceDetails label="Other published prices"><PriceRows rows={others} /></PriceDetails>}
       {ceiling.length > 0 && <PriceDetails label="NPPA ceiling reference">
         {ceiling.map(row => <p key={row.id}><Price value={row.price_paise} /> per tablet. Recorded {recordDate(row.observed_on)}. {row.source_note} <Source url={row.source_url} label={row.source} /></p>)}
       </PriceDetails>}

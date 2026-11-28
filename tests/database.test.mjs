@@ -181,6 +181,7 @@ test("the public pricing migration matches the dated sample and gives clients re
     const migration = new URL("../supabase/migrations/20261127020000_price_catalog.sql", import.meta.url);
     const data = new URL("../lib/pricing/catalog.json", import.meta.url);
     await db.exec(await readFile(migration, "utf8"));
+    await db.exec(await readFile(new URL("../supabase/migrations/20261129000000_expand_price_catalog.sql", import.meta.url), "utf8"));
     const catalog = JSON.parse(await readFile(data, "utf8"));
     await db.exec("set role anon");
     for (const table of ["drugs", "drug_prices", "procedures", "procedure_prices"]) {
