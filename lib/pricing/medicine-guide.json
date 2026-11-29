@@ -1,0 +1,1109 @@
+[
+  {
+    "id": "guide-dolo-650",
+    "name": "Dolo 650",
+    "ingredients": "Paracetamol",
+    "use": "Fever and pain relief",
+    "prescription": "unverified",
+    "strength": "650 mg",
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-calpol",
+    "name": "Calpol",
+    "ingredients": "Paracetamol",
+    "use": "Fever and pain relief",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-crocin-advance",
+    "name": "Crocin Advance",
+    "ingredients": "Paracetamol",
+    "use": "Fever and pain relief",
+    "prescription": "unverified",
+    "strength": "500 mg",
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-combiflam",
+    "name": "Combiflam",
+    "ingredients": "Ibuprofen + paracetamol",
+    "use": "Pain and fever relief",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-zerodol-sp",
+    "name": "Zerodol-SP",
+    "ingredients": "Aceclofenac + paracetamol + serratiopeptidase",
+    "use": "Pain and swelling",
+    "prescription": "H",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-zerodol-p",
+    "name": "Zerodol-P",
+    "ingredients": "Aceclofenac + paracetamol",
+    "use": "Pain and swelling",
+    "prescription": "H",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-voveran",
+    "name": "Voveran",
+    "ingredients": "Diclofenac",
+    "use": "Pain and swelling; check the form on the pack",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-saridon",
+    "name": "Saridon",
+    "ingredients": "Paracetamol + propyphenazone + caffeine",
+    "use": "Headache relief",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-meftal-spas",
+    "name": "Meftal-Spas",
+    "ingredients": "Mefenamic acid + dicyclomine",
+    "use": "Pain from cramps",
+    "prescription": "H",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-nise",
+    "name": "Nise",
+    "ingredients": "Nimesulide",
+    "use": "Pain and swelling",
+    "prescription": "H",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-flexon",
+    "name": "Flexon",
+    "ingredients": "Ibuprofen + paracetamol",
+    "use": "Pain and fever relief",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-ultracet",
+    "name": "Ultracet",
+    "ingredients": "Tramadol + paracetamol",
+    "use": "Prescription pain relief",
+    "prescription": "H1",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-nucoxia",
+    "name": "Nucoxia",
+    "ingredients": "Etoricoxib",
+    "use": "Joint pain and swelling",
+    "prescription": "H",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-volini-gel",
+    "name": "Volini Gel",
+    "ingredients": "Diclofenac + methyl salicylate + menthol + linseed oil",
+    "use": "Topical muscle and joint pain relief",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Fever, pain and inflammation"
+  },
+  {
+    "id": "guide-pan-d",
+    "name": "Pan-D",
+    "ingredients": "Pantoprazole + domperidone",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-pan-40",
+    "name": "Pan 40",
+    "ingredients": "Pantoprazole",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": "40 mg",
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-pantocid",
+    "name": "Pantocid",
+    "ingredients": "Pantoprazole",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-pantocid-dsr",
+    "name": "Pantocid DSR",
+    "ingredients": "Pantoprazole + domperidone",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-omez",
+    "name": "Omez",
+    "ingredients": "Omeprazole",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-omez-d",
+    "name": "Omez-D",
+    "ingredients": "Omeprazole + domperidone",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-razo",
+    "name": "Razo",
+    "ingredients": "Rabeprazole",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-razo-d",
+    "name": "Razo-D",
+    "ingredients": "Rabeprazole + domperidone",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-nexpro-rd",
+    "name": "Nexpro RD",
+    "ingredients": "Esomeprazole + domperidone",
+    "use": "Acid reflux",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-gelusil-mps",
+    "name": "Gelusil MPS",
+    "ingredients": "Aluminium hydroxide + magnesium hydroxide + simethicone",
+    "use": "Acidity and gas",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-digene",
+    "name": "Digene",
+    "ingredients": "Magnesium hydroxide + simethicone + aluminium hydroxide; other ingredients vary by form",
+    "use": "Acidity and gas",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-cremaffin",
+    "name": "Cremaffin",
+    "ingredients": "Liquid paraffin + magnesium hydroxide",
+    "use": "Constipation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-cremaffin-plus",
+    "name": "Cremaffin Plus",
+    "ingredients": "Liquid paraffin + magnesium hydroxide + sodium picosulfate",
+    "use": "Constipation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-duphalac",
+    "name": "Duphalac",
+    "ingredients": "Lactulose",
+    "use": "Constipation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-econorm",
+    "name": "Econorm",
+    "ingredients": "Saccharomyces boulardii",
+    "use": "Probiotic used in diarrhoea care",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-enterogermina",
+    "name": "Enterogermina",
+    "ingredients": "Bacillus clausii",
+    "use": "Probiotic used in diarrhoea care",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-electral",
+    "name": "Electral",
+    "ingredients": "Oral rehydration salts",
+    "use": "Replacing fluid and salts lost through diarrhoea",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-ondem",
+    "name": "Ondem",
+    "ingredients": "Ondansetron",
+    "use": "Nausea and vomiting",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-emeset",
+    "name": "Emeset",
+    "ingredients": "Ondansetron",
+    "use": "Nausea and vomiting",
+    "prescription": "H",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-normaxin",
+    "name": "Normaxin",
+    "ingredients": "Chlordiazepoxide + clidinium + dicyclomine",
+    "use": "Bowel cramps",
+    "prescription": "H1",
+    "strength": null,
+    "category": "Acidity, gas and digestion"
+  },
+  {
+    "id": "guide-augmentin-625-duo",
+    "name": "Augmentin 625 Duo",
+    "ingredients": "Amoxicillin + clavulanic acid",
+    "use": "Some bacterial infections",
+    "prescription": "H",
+    "strength": "500 mg + 125 mg",
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-clavam-625",
+    "name": "Clavam 625",
+    "ingredients": "Amoxicillin + clavulanic acid",
+    "use": "Some bacterial infections",
+    "prescription": "H",
+    "strength": "500 mg + 125 mg",
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-moxikind-cv-625",
+    "name": "Moxikind-CV 625",
+    "ingredients": "Amoxicillin + clavulanic acid",
+    "use": "Some bacterial infections",
+    "prescription": "H",
+    "strength": "500 mg + 125 mg",
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-azithral-500",
+    "name": "Azithral 500",
+    "ingredients": "Azithromycin",
+    "use": "Some bacterial infections",
+    "prescription": "H",
+    "strength": "500 mg",
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-taxim-o-200",
+    "name": "Taxim-O 200",
+    "ingredients": "Cefixime",
+    "use": "Some bacterial infections",
+    "prescription": "H1",
+    "strength": "200 mg",
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-zifi-200",
+    "name": "Zifi 200",
+    "ingredients": "Cefixime",
+    "use": "Some bacterial infections",
+    "prescription": "H1",
+    "strength": "200 mg",
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-monocef",
+    "name": "Monocef",
+    "ingredients": "Ceftriaxone",
+    "use": "Some bacterial infections",
+    "prescription": "H1",
+    "strength": null,
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-ceftum-500",
+    "name": "Ceftum 500",
+    "ingredients": "Cefuroxime",
+    "use": "Some bacterial infections",
+    "prescription": "H",
+    "strength": "500 mg",
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-ciplox-500",
+    "name": "Ciplox 500",
+    "ingredients": "Ciprofloxacin",
+    "use": "Some bacterial infections",
+    "prescription": "H",
+    "strength": "500 mg",
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-oflox",
+    "name": "Oflox",
+    "ingredients": "Ofloxacin",
+    "use": "Some bacterial infections",
+    "prescription": "H",
+    "strength": null,
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-oflox-oz",
+    "name": "Oflox-OZ",
+    "ingredients": "Ofloxacin + ornidazole",
+    "use": "Some bacterial and parasite infections",
+    "prescription": "H",
+    "strength": null,
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-norflox-tz",
+    "name": "Norflox-TZ",
+    "ingredients": "Norfloxacin + tinidazole",
+    "use": "Some bacterial and parasite infections",
+    "prescription": "H",
+    "strength": null,
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-doxy-1-l-dr",
+    "name": "Doxy-1 L-DR",
+    "ingredients": "Doxycycline; check the pack for additional ingredients",
+    "use": "Some bacterial infections",
+    "prescription": "H",
+    "strength": null,
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-zentel",
+    "name": "Zentel",
+    "ingredients": "Albendazole",
+    "use": "Certain worm infections",
+    "prescription": "H",
+    "strength": null,
+    "category": "Antibiotics and anti-infectives"
+  },
+  {
+    "id": "guide-mounjaro",
+    "name": "Mounjaro",
+    "ingredients": "Tirzepatide",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-glycomet-gp",
+    "name": "Glycomet-GP",
+    "ingredients": "Glimepiride + metformin",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-mixtard",
+    "name": "Mixtard",
+    "ingredients": "Biphasic human insulin",
+    "use": "Blood sugar control in diabetes",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-lantus",
+    "name": "Lantus",
+    "ingredients": "Insulin glargine",
+    "use": "Blood sugar control in diabetes",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-human-actrapid",
+    "name": "Human Actrapid",
+    "ingredients": "Soluble human insulin",
+    "use": "Blood sugar control in diabetes",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-janumet",
+    "name": "Janumet",
+    "ingredients": "Sitagliptin + metformin",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-galvus-met",
+    "name": "Galvus Met",
+    "ingredients": "Vildagliptin + metformin",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-forxiga",
+    "name": "Forxiga",
+    "ingredients": "Dapagliflozin",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-jardiance",
+    "name": "Jardiance",
+    "ingredients": "Empagliflozin",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-trajenta",
+    "name": "Trajenta",
+    "ingredients": "Linagliptin",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-amaryl",
+    "name": "Amaryl",
+    "ingredients": "Glimepiride",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-zoryl",
+    "name": "Zoryl",
+    "ingredients": "Glimepiride",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-gluconorm-g",
+    "name": "Gluconorm-G",
+    "ingredients": "Glimepiride + metformin",
+    "use": "Type 2 diabetes care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-thyronorm",
+    "name": "Thyronorm",
+    "ingredients": "Levothyroxine",
+    "use": "Thyroid hormone replacement",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-eltroxin",
+    "name": "Eltroxin",
+    "ingredients": "Levothyroxine",
+    "use": "Thyroid hormone replacement",
+    "prescription": "H",
+    "strength": null,
+    "category": "Diabetes and metabolism"
+  },
+  {
+    "id": "guide-telma",
+    "name": "Telma",
+    "ingredients": "Telmisartan",
+    "use": "Blood pressure control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-telma-h",
+    "name": "Telma-H",
+    "ingredients": "Telmisartan + hydrochlorothiazide",
+    "use": "Blood pressure control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-telmikind",
+    "name": "Telmikind",
+    "ingredients": "Telmisartan",
+    "use": "Blood pressure control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-cilacar",
+    "name": "Cilacar",
+    "ingredients": "Cilnidipine",
+    "use": "Blood pressure control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-stamlo",
+    "name": "Stamlo",
+    "ingredients": "Amlodipine",
+    "use": "Blood pressure control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-amlodac",
+    "name": "Amlodac",
+    "ingredients": "Amlodipine",
+    "use": "Blood pressure control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-metolar-xr",
+    "name": "Metolar XR",
+    "ingredients": "Metoprolol",
+    "use": "Blood pressure and heart care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-concor",
+    "name": "Concor",
+    "ingredients": "Bisoprolol",
+    "use": "Blood pressure and heart care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-rosuvas",
+    "name": "Rosuvas",
+    "ingredients": "Rosuvastatin",
+    "use": "Cholesterol control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-atorva",
+    "name": "Atorva",
+    "ingredients": "Atorvastatin",
+    "use": "Cholesterol control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-storvas",
+    "name": "Storvas",
+    "ingredients": "Atorvastatin",
+    "use": "Cholesterol control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-tonact",
+    "name": "Tonact",
+    "ingredients": "Atorvastatin",
+    "use": "Cholesterol control",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-ecosprin-75",
+    "name": "Ecosprin 75",
+    "ingredients": "Aspirin",
+    "use": "Reducing clot risk in selected patients",
+    "prescription": "unverified",
+    "strength": "75 mg",
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-ecosprin-av",
+    "name": "Ecosprin AV",
+    "ingredients": "Atorvastatin + aspirin",
+    "use": "Cholesterol and clot-risk management",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-clopilet",
+    "name": "Clopilet",
+    "ingredients": "Clopidogrel",
+    "use": "Reducing clot risk in selected patients",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-plavix",
+    "name": "Plavix",
+    "ingredients": "Clopidogrel",
+    "use": "Reducing clot risk in selected patients",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-dytor",
+    "name": "Dytor",
+    "ingredients": "Torasemide",
+    "use": "Fluid buildup and swelling",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-lasix",
+    "name": "Lasix",
+    "ingredients": "Furosemide",
+    "use": "Fluid buildup and swelling",
+    "prescription": "H",
+    "strength": null,
+    "category": "Heart, blood pressure and cholesterol"
+  },
+  {
+    "id": "guide-foracort-inhaler",
+    "name": "Foracort Inhaler",
+    "ingredients": "Formoterol + budesonide",
+    "use": "Asthma and other chronic breathing conditions",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-foracort-rotacaps",
+    "name": "Foracort Rotacaps",
+    "ingredients": "Formoterol + budesonide",
+    "use": "Asthma and other chronic breathing conditions",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-budecort",
+    "name": "Budecort",
+    "ingredients": "Budesonide",
+    "use": "Control of airway inflammation",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-duolin",
+    "name": "Duolin",
+    "ingredients": "Levosalbutamol + ipratropium",
+    "use": "Relief of narrowed airways",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-asthalin",
+    "name": "Asthalin",
+    "ingredients": "Salbutamol",
+    "use": "Relief of narrowed airways",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-seroflo",
+    "name": "Seroflo",
+    "ingredients": "Salmeterol + fluticasone",
+    "use": "Maintenance treatment for asthma",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-montair-lc",
+    "name": "Montair-LC",
+    "ingredients": "Montelukast + levocetirizine",
+    "use": "Allergy symptoms",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-allegra-120",
+    "name": "Allegra 120",
+    "ingredients": "Fexofenadine",
+    "use": "Allergy symptoms",
+    "prescription": "H",
+    "strength": "120 mg",
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-allegra-180",
+    "name": "Allegra 180",
+    "ingredients": "Fexofenadine",
+    "use": "Allergy symptoms",
+    "prescription": "H",
+    "strength": "180 mg",
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-cetzine",
+    "name": "Cetzine",
+    "ingredients": "Cetirizine",
+    "use": "Allergy symptoms",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-okacet",
+    "name": "Okacet",
+    "ingredients": "Cetirizine",
+    "use": "Allergy symptoms",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-avil",
+    "name": "Avil",
+    "ingredients": "Pheniramine",
+    "use": "Allergy symptoms",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-ascoril-ls",
+    "name": "Ascoril LS",
+    "ingredients": "Levosalbutamol + ambroxol + guaifenesin",
+    "use": "Cough with mucus",
+    "prescription": "H",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-grilinctus",
+    "name": "Grilinctus",
+    "ingredients": "Dextromethorphan + chlorpheniramine + guaifenesin + ammonium chloride",
+    "use": "Cough symptoms",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-benadryl-cough-formula",
+    "name": "Benadryl Cough Formula",
+    "ingredients": "Diphenhydramine + ammonium chloride + sodium citrate",
+    "use": "Cough symptoms",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-sinarest-new",
+    "name": "Sinarest New",
+    "ingredients": "Paracetamol + phenylephrine + chlorpheniramine",
+    "use": "Cold symptoms",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-otrivin",
+    "name": "Otrivin",
+    "ingredients": "Xylometazoline (medicated versions)",
+    "use": "Blocked nose",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Breathing, colds, cough and allergies"
+  },
+  {
+    "id": "guide-shelcal-500",
+    "name": "Shelcal 500",
+    "ingredients": "Calcium + vitamin D3",
+    "use": "Calcium and vitamin D supplementation",
+    "prescription": "unverified",
+    "strength": "500 mg elemental calcium",
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-neurobion-forte",
+    "name": "Neurobion Forte",
+    "ingredients": "B vitamins including B12",
+    "use": "B vitamin supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-becosules",
+    "name": "Becosules",
+    "ingredients": "B vitamins + vitamin C",
+    "use": "Vitamin supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-zincovit",
+    "name": "Zincovit",
+    "ingredients": "Multivitamins and minerals",
+    "use": "Vitamin and mineral supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-supradyn-daily",
+    "name": "Supradyn Daily",
+    "ingredients": "Multivitamins and minerals",
+    "use": "Vitamin and mineral supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-limcee",
+    "name": "Limcee",
+    "ingredients": "Vitamin C",
+    "use": "Vitamin C supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-uprise-d3",
+    "name": "Uprise-D3",
+    "ingredients": "Vitamin D3",
+    "use": "Vitamin D supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-calcirol",
+    "name": "Calcirol",
+    "ingredients": "Vitamin D3",
+    "use": "Vitamin D supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-livogen",
+    "name": "Livogen",
+    "ingredients": "Iron + folic acid",
+    "use": "Iron and folate supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-orofer-xt",
+    "name": "Orofer XT",
+    "ingredients": "Iron + folic acid",
+    "use": "Iron and folate supplementation",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-evion-400",
+    "name": "Evion 400",
+    "ingredients": "Vitamin E (tocopheryl acetate)",
+    "use": "Vitamin E supplementation",
+    "prescription": "unverified",
+    "strength": "400 mg tocopheryl acetate",
+    "category": "Vitamins, minerals and supplements"
+  },
+  {
+    "id": "guide-gabapin-nt",
+    "name": "Gabapin NT",
+    "ingredients": "Gabapentin + nortriptyline",
+    "use": "Nerve pain",
+    "prescription": "H",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-pregabid",
+    "name": "Pregabid",
+    "ingredients": "Pregabalin",
+    "use": "Nerve pain",
+    "prescription": "H1",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-pregaba",
+    "name": "Pregaba",
+    "ingredients": "Pregabalin",
+    "use": "Nerve pain",
+    "prescription": "H1",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-levipil-500",
+    "name": "Levipil 500",
+    "ingredients": "Levetiracetam",
+    "use": "Seizure control",
+    "prescription": "H",
+    "strength": "500 mg",
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-vertin",
+    "name": "Vertin",
+    "ingredients": "Betahistine",
+    "use": "Vertigo associated with Ménière’s disease",
+    "prescription": "H",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-betnovate-n",
+    "name": "Betnovate-N",
+    "ingredients": "Betamethasone + neomycin",
+    "use": "Selected inflamed skin conditions with infection",
+    "prescription": "H",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-betnovate-c",
+    "name": "Betnovate-C",
+    "ingredients": "Betamethasone + clioquinol",
+    "use": "Selected inflamed skin conditions with infection",
+    "prescription": "H",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-candid",
+    "name": "Candid",
+    "ingredients": "Clotrimazole",
+    "use": "Fungal infections; check the form on the pack",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-candid-b",
+    "name": "Candid-B",
+    "ingredients": "Clotrimazole + beclomethasone",
+    "use": "Selected inflamed fungal skin infections",
+    "prescription": "H",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-t-bact",
+    "name": "T-Bact",
+    "ingredients": "Mupirocin",
+    "use": "Some bacterial skin infections",
+    "prescription": "H",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-betadine",
+    "name": "Betadine",
+    "ingredients": "Povidone-iodine (antiseptic versions)",
+    "use": "Antiseptic products; check the form on the pack",
+    "prescription": "unverified",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-mifepristone",
+    "name": "Mifepristone",
+    "ingredients": "Mifepristone",
+    "use": "Clinician-managed reproductive care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-misoprostol",
+    "name": "Misoprostol",
+    "ingredients": "Misoprostol",
+    "use": "Clinician-managed reproductive care",
+    "prescription": "H",
+    "strength": null,
+    "category": "Neurology, skin and specialty care"
+  },
+  {
+    "id": "guide-i-pill",
+    "name": "I-pill",
+    "ingredients": "Levonorgestrel",
+    "use": "Emergency contraception",
+    "prescription": "unverified",
+    "strength": "1.5 mg",
+    "category": "Neurology, skin and specialty care"
+  }
+]

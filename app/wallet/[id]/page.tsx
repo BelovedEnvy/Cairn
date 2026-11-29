@@ -2,11 +2,15 @@ import { Download } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { PageTitle } from "@/components/ui/page-title";
 import { ConsentForm } from "@/components/wallet/consent-form";
+import { LabBriefing } from "@/components/wallet/lab-briefing";
+import { LabFindingsForm } from "@/components/wallet/lab-findings-form";
 import { UploadForm } from "@/components/wallet/upload-form";
 import { WalletLink } from "@/components/wallet/wallet-link";
 import { icon } from "@/lib/design/icon";
 import { accessDate, hasAccessEnded, isRecordId, recordDate, recordKinds } from "@/lib/wallet/records";
 import { requireWalletSession } from "@/lib/wallet/session";
+import { saveLabFindings } from "@/lib/wallet/lab-actions";
+import { scanLabFindings } from "@/lib/wallet/lab-findings";
 
 async function grant(record: string, _previous: string, form: FormData): Promise<string> {
   "use server";
@@ -47,6 +51,12 @@ export default async function RecordDetail({ params, searchParams }: PageProps<"
     .order("granted_at", { ascending: false });
   // Recipient visibility is determined by RLS. Recheck after reading the record to catch a concurrent revoke.
   if (!owned && !grants?.length) notFound();
+  const showLabValues = owned && record.kind === "report" && (!record.file_type || Boolean(record.ready_at));
+  const labResults = showLabValues
+    ? await supabase.from("wallet_lab_results").select("findings").eq("record_id", id).maybeSingle()
+    : null;
+  const labDraft = labResults && !labResults.error
+    ? labResults.data?.findings ?? scanLabFindings(record.extracted_text ?? "") : [];
   return (
     <div className="wallet-flow">
       <WalletLink className="wallet-back" href={owned ? "/wallet" : "/wallet/shared"}>{owned ? "Back to my records" : "Back to shared records"}</WalletLink>
@@ -73,6 +83,19 @@ export default async function RecordDetail({ params, searchParams }: PageProps<"
         <h2>Extracted text</h2>
         <p className="wallet-muted">Check the original for spelling, units, and values.</p>
         <div className="wallet-transcript">{record.extracted_text}</div>
+      </section>}
+      {showLabValues && <section className="wallet-flow" id="lab-values">
+        <h2>Lab values</h2>
+        {status === "lab-saved" && <p role="status">Lab values saved.</p>}
+        {labResults?.data && <LabBriefing findings={labResults.data.findings} />}
+        {labResults?.error ? <p role="alert" className="wallet-error">Lab values could not be loaded. Refresh to try again.</p>
+          : <>
+            {!labResults?.data && <p className="wallet-muted">{labDraft.length
+              ? "Check the extracted rows against the original and enter any missing results by hand."
+              : "No lab values were extracted reliably. Enter them by hand below."}</p>}
+            <LabFindingsForm key={labResults?.data ? "saved" : "draft"} initial={labDraft} existing
+              action={saveLabFindings.bind(null, id)} />
+          </>}
       </section>}
       {owned && record.ready_at && <section className="wallet-panel wallet-flow" id="sharing">
         <h2>Share this record</h2>

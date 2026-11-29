@@ -10,7 +10,7 @@ import { fingerprint, finishUpload } from "@/lib/wallet/upload";
 
 type Reservation = Pick<WalletRecord, "id" | "file_type" | "file_sha256" | "object_path">;
 
-export function UploadForm({ ownerId, pending }: { ownerId: string; pending?: Reservation }) {
+export function UploadForm({ ownerId, pending, labReport = false }: { ownerId: string; pending?: Reservation; labReport?: boolean }) {
   const camera = useRef<HTMLInputElement>(null);
   const [selection, setSelection] = useState<{ file: File; pages: number; id: string }>();
   const [reservation, setReservation] = useState(pending);
@@ -30,22 +30,23 @@ export function UploadForm({ ownerId, pending }: { ownerId: string; pending?: Re
       const { inspectFile } = await import("@/lib/wallet/scan");
       const pages = await inspectFile(file);
       setSelection({ file, pages, id: reservation?.id ?? crypto.randomUUID() });
+      if (labReport) await readText(file);
     } catch (error) {
       setError(error instanceof Error ? error.message : "The original could not be opened.");
+      setStatus("");
     } finally {
       setBusy(false);
-      setStatus("");
+      if (!labReport) setStatus("");
     }
   }
 
-  async function readText() {
-    if (!selection || busy) return;
+  async function readText(file: File) {
     setBusy(true);
     setError("");
     setStatus("Preparing text extraction");
     try {
       const { extractText } = await import("@/lib/wallet/scan");
-      const extracted = await extractText(selection.file, (page, total) => setStatus(`Reading page ${page} of ${total}`));
+      const extracted = await extractText(file, (page, total) => setStatus(`Reading page ${page} of ${total}`));
       const reviewed = extracted.slice(0, maxTextLength).toWellFormed().replaceAll("\0", "");
       setText(reviewed);
       setStatus(!reviewed ? "No text was found. You can still save the original."
@@ -75,7 +76,7 @@ export function UploadForm({ ownerId, pending }: { ownerId: string; pending?: Re
       if (!saved) {
         const title = String(form.get("title") ?? "").trim();
         const source = String(form.get("source") ?? "").trim();
-        const kind = String(form.get("kind")) as RecordKind;
+        const kind = (labReport ? "report" : String(form.get("kind"))) as RecordKind;
         if (!title || !source || !Object.hasOwn(recordKinds, kind)) throw new Error("Enter a title, type, and source.");
 
         const fields = "id,file_type,file_sha256,object_path";
@@ -119,7 +120,7 @@ export function UploadForm({ ownerId, pending }: { ownerId: string; pending?: Re
       {!reservation && <>
         <div className="wallet-form-grid">
           <label className="wallet-span">Record title <input name="title" required maxLength={240} /></label>
-          <label>Type <select name="kind">{Object.entries(recordKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          {!labReport && <label>Type <select name="kind">{Object.entries(recordKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
           <label>Record date <input name="date" type="date" /></label>
           <label className="wallet-span">Source <input name="source" required maxLength={160} placeholder="Hospital, clinic, or pharmacy" /></label>
         </div>
@@ -128,7 +129,8 @@ export function UploadForm({ ownerId, pending }: { ownerId: string; pending?: Re
             <textarea value={text} onChange={event => setText(event.target.value)} rows={5} maxLength={maxTextLength} disabled={busy} />
           </label>
           <p className="wallet-muted">Text extraction runs on this device. Check names, numbers, and doses against the original before saving.</p>
-          <button type="button" className="wallet-button" disabled={!selection || busy} onClick={readText}>Read text from file</button>
+          <button type="button" className="wallet-button" disabled={!selection || busy}
+            onClick={() => { if (selection && !busy) void readText(selection.file); }}>Read text from file</button>
         </div>
       </>}
       {status && <p role="status">{status}</p>}

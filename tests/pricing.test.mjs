@@ -3,6 +3,29 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { estimatedBand, genericSavings, lookupPrices, parseQuote, procedureBenchmark, quotePosition, retailListings } from "../lib/pricing/compare.ts";
 
+test("the procedure guide adds 100 grouped explanations and keeps prices scoped to existing packages", async () => {
+  const catalog = JSON.parse(await readFile(new URL("../lib/pricing/catalog.json", import.meta.url), "utf8"));
+  const form = new FormData();
+  form.set("category", "procedures");
+  const browse = lookupPrices(catalog, form);
+  assert.equal(browse.groups.filter(group => group.category !== "Other catalog procedures").flatMap(group => group.options).length, 100);
+  assert.equal(browse.groups.length, 12);
+  assert.equal(new Set(browse.options.map(option => option.id)).size, browse.options.length);
+  for (const [query, id] of [["PT INR", "pt-inr"], ["x ray KUB", "x-ray"], ["QuantiFERON", "igra"], ["ACR", "urine-albumin"]]) {
+    form.set("query", query);
+    const result = lookupPrices(catalog, form).result;
+    assert.equal(result.procedure.id, id, query);
+    assert.equal(result.procedure.reference.findings.length, 2);
+    assert.equal(result.procedure.package, undefined);
+    assert.equal(result.benchmark, null);
+  }
+  form.set("query", "hemogram");
+  const priced = lookupPrices(catalog, form).result;
+  assert.equal(priced.procedure.package.code, "LB012");
+  assert.ok(priced.procedure.reference);
+  assert.equal(priced.benchmark.low, 25500);
+});
+
 test("retail ranking uses the latest unconditional observation per seller for the exact product", () => {
   const price = (source, price_paise, kind = "retail", observed_on = "2026-11-01", drug_id = "brand") =>
     ({ source, price_paise, kind, observed_on, drug_id });
@@ -67,10 +90,18 @@ test("price lookup accepts only catalog selections and keeps sourced details wit
   query.set("price_paise", "1");
   const medicine = lookupPrices(catalog, query);
   assert.equal(medicine.id, "dolo-650-15");
-  assert.deepEqual(medicine.result.listings.map(row => row.price_paise), [2647, 2841, 2900]);
-  assert.deepEqual(medicine.result.others.map(row => row.id), ["dolo-pharmeasy"]);
+  assert.deepEqual(medicine.result.listings.map(row => row.price_paise), [2647, 2841, 3010]);
+  assert.deepEqual(medicine.result.others.map(row => row.id), ["dolo-netmeds-nov29", "dolo-pharmeasy-nov29"]);
   assert.deepEqual(medicine.result.ceiling.map(row => row.id), ["nppa-650"]);
   assert.deepEqual(medicine.result.savings.map(row => row.price.id), ["pm-650"]);
+
+  query.set("query", "Combiflam");
+  const combiflam = lookupPrices(catalog, query).result;
+  assert.equal(combiflam.drug.pack_quantity, 20);
+  assert.deepEqual(combiflam.listings.map(row => row.price_paise), [5900]);
+  assert.deepEqual(combiflam.others.map(row => row.price_paise), [4251, 5113]);
+  assert.equal(combiflam.band, null);
+  assert.deepEqual(combiflam.savings, []);
 
   query.set("query", "' OR 1=1 --".repeat(20));
   const noMatch = lookupPrices(catalog, query);
@@ -83,4 +114,39 @@ test("price lookup accepts only catalog selections and keeps sourced details wit
   assert.deepEqual(lookupPrices(catalog, query).result.benchmark.rates.map(row => row.price_paise), [210400, 247500, 247500]);
   query.set("tier", "invalid");
   assert.equal(lookupPrices(catalog, query).tier, "X");
+});
+const catalog = JSON.parse(await readFile(new URL("../lib/pricing/catalog.json", import.meta.url), "utf8"));
+test("medicine search corrects spelling without changing numeric strengths", () => {
+  const form = new FormData();
+  for (const [typo, canonical] of [
+    ["omeprazol", "omeprazole"], ["azithormycine", "azithromycin"],
+    ["asithrowmicine", "azithromycin"], ["paracitimol", "paracetamol"],
+  ]) {
+    form.set("query", typo);
+    const result = lookupPrices(catalog, form);
+    assert.match(result.guide?.ingredients ?? result.result?.drug.active_ingredient ?? "", new RegExp(canonical, "i"), typo);
+  }
+  form.set("query", "Azithral 999");
+  assert.equal(lookupPrices(catalog, form).id, "");
+  form.set("query", "azithormycine 50");
+  assert.equal(lookupPrices(catalog, form).id, "");
+  form.set("query", "Combiflam");
+  assert.equal(lookupPrices(catalog, form).fuzzy, false);
+});
+
+test("medicine catalog offers a short default list and preserves prescription and procedure references", () => {
+  const start = lookupPrices(catalog);
+  assert.ok(start.popular.length <= 5);
+  assert.ok(start.options.length >= 123);
+  const form = new FormData();
+  form.set("query", "Pregabid");
+  assert.equal(lookupPrices(catalog, form).guide.prescription, "H1");
+  form.set("query", "Taxim-O 200");
+  assert.equal(lookupPrices(catalog, form).guide.prescription, "H1");
+  form.set("category", "procedures");
+  form.set("query", "CI001");
+  form.set("tier", "Y");
+  const tariff = lookupPrices(catalog, form).result.benchmark;
+  assert.deepEqual([tariff.low, tariff.high], [13400, 15800]);
+  assert.equal(tariff.rates[0].observed_on, "2025-10-13");
 });

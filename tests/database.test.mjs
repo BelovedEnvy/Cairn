@@ -79,6 +79,8 @@ test("wallet uploads grant read-only access to the confirmed recipient until exp
   try {
     const migration = new URL("../supabase/migrations/20261127010000_record_wallet.sql", import.meta.url);
     await db.exec(await readFile(migration, "utf8"));
+    const labMigration = new URL("../supabase/migrations/20261129020000_wallet_lab_results.sql", import.meta.url);
+    await db.exec(await readFile(labMigration, "utf8"));
     const downloadMigration = new URL("../supabase/migrations/20261127030000_wallet_download_info.sql", import.meta.url);
     await db.exec(await readFile(downloadMigration, "utf8"));
     const uncachedDownloadMigration = new URL("../supabase/migrations/20261127040000_wallet_uncached_downloads.sql", import.meta.url);
@@ -104,16 +106,33 @@ test("wallet uploads grant read-only access to the confirmed recipient until exp
       "insert into public.wallet_records (id, title, kind, record_date, source, page_count, file_type, file_sha256, extracted_text) values ($1, 'Synthetic item', 'report', '2026-11-01', 'Synthetic source', 1, 'application/pdf', repeat('a', 64), 'Reviewed text')", [id],
     );
     const finalize = id => db.query("select public.finalize_wallet_record($1) as ready", [id]);
+    const findings = [{ name: "Hemoglobin", value: 13.4, unit: "g/dL", range: "12–16", source: "scan" }];
+    const saveLab = (id, values = findings) => db.query(
+      "select public.save_wallet_lab_results($1, 'Synthetic lab report', $2::jsonb) as id", [id, JSON.stringify(values)],
+    );
 
     await asUser(owner);
     await assert.rejects(db.query("insert into public.wallet_records (owner_id, title) values ($1, 'Synthetic item')", [recipient]), { code: "42501" });
     await prepare(record);
+    await assert.rejects(saveLab(record), { code: "42501" });
     await assert.rejects(upload(`${recipient}/${record}`), { code: "42501" });
     await assert.rejects(upload(`${owner}/unknown`), { code: "42501" });
     assert.deepEqual((await finalize(record)).rows, [{ ready: false }]);
     await assert.rejects(grant(), { code: "22023" });
     await upload(`${owner}/${record}`);
     assert.deepEqual((await finalize(record)).rows, [{ ready: true }]);
+    assert.deepEqual((await saveLab(record)).rows, [{ id: record }]);
+    assert.deepEqual((await saveLab(record)).rows, [{ id: record }]);
+    assert.deepEqual((await db.query("select findings from public.wallet_lab_results where record_id = $1", [record])).rows, [{ findings }]);
+    for (const invalid of [{ value: 1000000001 }, { value: "13" }, { range: "20–10" }, { name: "<b>" }]) {
+      await assert.rejects(saveLab(record, [{ ...findings[0], ...invalid }]), { code: "22023" });
+    }
+    await assert.rejects(saveLab(null), { code: "22023" });
+    const manual = [{ ...findings[0], range: "<=16", source: "manual" }];
+    const manualId = (await saveLab(null, manual)).rows[0].id;
+    assert.deepEqual((await db.query("select kind, file_type from public.wallet_records where id = $1", [manualId])).rows,
+      [{ kind: "report", file_type: null }]);
+    await assert.rejects(db.query("update public.wallet_lab_results set findings = '[]'"), { code: "42501" });
     assert.deepEqual((await finalize(record)).rows, [{ ready: true }]);
     await prepare(sibling);
     await upload(`${owner}/${sibling}`);
@@ -132,11 +151,15 @@ test("wallet uploads grant read-only access to the confirmed recipient until exp
     await assert.rejects(db.query("update public.wallet_consents set expires_at = now()"), { code: "42501" });
 
     await asUser(other);
+    assert.equal(await see("public.wallet_lab_results"), 0);
+    await assert.rejects(saveLab(record), { code: "42501" });
     assert.equal(await see("public.wallet_records"), 0);
     assert.equal(await see("public.wallet_consents"), 0);
     await setStorageOperation("storage.s3.object.get");
     assert.equal(await see("storage.objects"), 0);
     await asUser(recipient);
+    assert.equal(await see("public.wallet_lab_results"), 0);
+    await assert.rejects(saveLab(record), { code: "42501" });
     assert.equal(await see("public.wallet_records"), 1);
     assert.deepEqual((await db.query(
       "select id from public.wallet_records where owner_id = auth.uid() order by record_date desc nulls last",
@@ -169,6 +192,8 @@ test("wallet uploads grant read-only access to the confirmed recipient until exp
     assert.equal(await see("storage.objects"), 0);
     await db.exec("set role anon");
     await assert.rejects(db.query("select * from public.wallet_records"), { code: "42501" });
+    await assert.rejects(db.query("select * from public.wallet_lab_results"), { code: "42501" });
+    await assert.rejects(saveLab(record), { code: "42501" });
     assert.equal(await see("storage.objects"), 0);
   } finally {
     await db.close();
@@ -182,6 +207,7 @@ test("the public pricing migration matches the dated sample and gives clients re
     const data = new URL("../lib/pricing/catalog.json", import.meta.url);
     await db.exec(await readFile(migration, "utf8"));
     await db.exec(await readFile(new URL("../supabase/migrations/20261129000000_expand_price_catalog.sql", import.meta.url), "utf8"));
+    await db.exec(await readFile(new URL("../supabase/migrations/20261129010000_pharmacy_price_snapshots.sql", import.meta.url), "utf8"));
     const catalog = JSON.parse(await readFile(data, "utf8"));
     await db.exec("set role anon");
     for (const table of ["drugs", "drug_prices", "procedures", "procedure_prices"]) {

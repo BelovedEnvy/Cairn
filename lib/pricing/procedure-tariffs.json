@@ -1,0 +1,366 @@
+{
+  "procedures": [
+    {
+      "id": "ecg",
+      "code": "CI001",
+      "name": "Electrocardiogram (ECG)",
+      "package_scope": "Resting ECG."
+    },
+    {
+      "id": "tmt",
+      "code": "CI002",
+      "name": "Treadmill test (TMT)",
+      "package_scope": "Exercise treadmill test."
+    },
+    {
+      "id": "chest-x-ray",
+      "code": "RI034",
+      "name": "Chest X-ray",
+      "package_scope": "One PA, AP, or oblique chest view. Other body areas and views have separate rates."
+    },
+    {
+      "id": "usg-abdomen",
+      "code": "RI020",
+      "name": "Whole abdomen and pelvis ultrasound",
+      "package_scope": "Includes a check of urine remaining after emptying the bladder."
+    },
+    {
+      "id": "skin-cryotherapy",
+      "code": "SK007",
+      "name": "Skin cryotherapy or chemical cautery",
+      "package_scope": "CGHS lists freezing and chemical cautery under the same code."
+    }
+  ],
+  "procedure_prices": [
+    {
+      "id": "ecg-X-1",
+      "procedure_id": "ecg",
+      "tier": "X",
+      "facility_class": "Non-NABH",
+      "price_paise": 14900,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "ecg-X-2",
+      "procedure_id": "ecg",
+      "tier": "X",
+      "facility_class": "NABH",
+      "price_paise": 17500,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "ecg-Y-1",
+      "procedure_id": "ecg",
+      "tier": "Y",
+      "facility_class": "Non-NABH",
+      "price_paise": 13400,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "ecg-Y-2",
+      "procedure_id": "ecg",
+      "tier": "Y",
+      "facility_class": "NABH",
+      "price_paise": 15800,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "ecg-Z-1",
+      "procedure_id": "ecg",
+      "tier": "Z",
+      "facility_class": "Non-NABH",
+      "price_paise": 11900,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "ecg-Z-2",
+      "procedure_id": "ecg",
+      "tier": "Z",
+      "facility_class": "NABH",
+      "price_paise": 14000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "tmt-X-1",
+      "procedure_id": "tmt",
+      "tier": "X",
+      "facility_class": "Non-NABH",
+      "price_paise": 95200,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "tmt-X-2",
+      "procedure_id": "tmt",
+      "tier": "X",
+      "facility_class": "NABH",
+      "price_paise": 112000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "tmt-Y-1",
+      "procedure_id": "tmt",
+      "tier": "Y",
+      "facility_class": "Non-NABH",
+      "price_paise": 85700,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "tmt-Y-2",
+      "procedure_id": "tmt",
+      "tier": "Y",
+      "facility_class": "NABH",
+      "price_paise": 100800,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "tmt-Z-1",
+      "procedure_id": "tmt",
+      "tier": "Z",
+      "facility_class": "Non-NABH",
+      "price_paise": 76200,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "tmt-Z-2",
+      "procedure_id": "tmt",
+      "tier": "Z",
+      "facility_class": "NABH",
+      "price_paise": 89600,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "chest-x-ray-X-1",
+      "procedure_id": "chest-x-ray",
+      "tier": "X",
+      "facility_class": "Non-NABH",
+      "price_paise": 19600,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "chest-x-ray-X-2",
+      "procedure_id": "chest-x-ray",
+      "tier": "X",
+      "facility_class": "NABH",
+      "price_paise": 23000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "chest-x-ray-Y-1",
+      "procedure_id": "chest-x-ray",
+      "tier": "Y",
+      "facility_class": "Non-NABH",
+      "price_paise": 17600,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "chest-x-ray-Y-2",
+      "procedure_id": "chest-x-ray",
+      "tier": "Y",
+      "facility_class": "NABH",
+      "price_paise": 20700,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "chest-x-ray-Z-1",
+      "procedure_id": "chest-x-ray",
+      "tier": "Z",
+      "facility_class": "Non-NABH",
+      "price_paise": 15600,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "chest-x-ray-Z-2",
+      "procedure_id": "chest-x-ray",
+      "tier": "Z",
+      "facility_class": "NABH",
+      "price_paise": 18400,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "usg-abdomen-X-1",
+      "procedure_id": "usg-abdomen",
+      "tier": "X",
+      "facility_class": "Non-NABH",
+      "price_paise": 68000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "usg-abdomen-X-2",
+      "procedure_id": "usg-abdomen",
+      "tier": "X",
+      "facility_class": "NABH",
+      "price_paise": 80000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "usg-abdomen-Y-1",
+      "procedure_id": "usg-abdomen",
+      "tier": "Y",
+      "facility_class": "Non-NABH",
+      "price_paise": 61200,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "usg-abdomen-Y-2",
+      "procedure_id": "usg-abdomen",
+      "tier": "Y",
+      "facility_class": "NABH",
+      "price_paise": 72000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "usg-abdomen-Z-1",
+      "procedure_id": "usg-abdomen",
+      "tier": "Z",
+      "facility_class": "Non-NABH",
+      "price_paise": 54400,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "usg-abdomen-Z-2",
+      "procedure_id": "usg-abdomen",
+      "tier": "Z",
+      "facility_class": "NABH",
+      "price_paise": 64000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "skin-cryotherapy-X-1",
+      "procedure_id": "skin-cryotherapy",
+      "tier": "X",
+      "facility_class": "Non-NABH",
+      "price_paise": 85000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "skin-cryotherapy-X-2",
+      "procedure_id": "skin-cryotherapy",
+      "tier": "X",
+      "facility_class": "NABH",
+      "price_paise": 100000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "skin-cryotherapy-Y-1",
+      "procedure_id": "skin-cryotherapy",
+      "tier": "Y",
+      "facility_class": "Non-NABH",
+      "price_paise": 76500,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "skin-cryotherapy-Y-2",
+      "procedure_id": "skin-cryotherapy",
+      "tier": "Y",
+      "facility_class": "NABH",
+      "price_paise": 90000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "skin-cryotherapy-Z-1",
+      "procedure_id": "skin-cryotherapy",
+      "tier": "Z",
+      "facility_class": "Non-NABH",
+      "price_paise": 68000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    },
+    {
+      "id": "skin-cryotherapy-Z-2",
+      "procedure_id": "skin-cryotherapy",
+      "tier": "Z",
+      "facility_class": "NABH",
+      "price_paise": 80000,
+      "source": "CGHS",
+      "source_url": "https://nta.esic.gov.in/attachments/circularfile/CGHS_rates_applicable_for_treatment_at_healthcare_organisation_English_1762758908.pdf",
+      "observed_on": "2025-10-13",
+      "source_note": "Published 3 October 2025. Rates apply to eligible CGHS care at empanelled facilities."
+    }
+  ]
+}

@@ -1,3 +1,19 @@
+import procedureGuide from "./procedure-guide.json" with { type: "json" };
+import medicineEntries from "./medicine-guide.json" with { type: "json" };
+import procedureTariffs from "./procedure-tariffs.json" with { type: "json" };
+
+export type MedicineGuide = {
+  id: string;
+  name: string;
+  ingredients: string;
+  category: string;
+  use: string;
+  strength: string | null;
+  prescription: "H" | "H1" | "unverified";
+};
+
+const medicineGuide = medicineEntries as MedicineGuide[];
+
 export type Drug = {
   id: string;
   name: string;
@@ -46,6 +62,30 @@ export type Catalog = {
 export type Band = { low: number; high: number };
 export type PriceCategory = "medicines" | "procedures";
 export const priceSearchLimit = 100;
+
+// Bound fuzzy work and keep short or numeric terms exact.
+function typoScore(term: string, word: string) {
+  if (!/^[a-z]{5,32}$/.test(term) || !/^[a-z]{5,32}$/.test(word)) return Infinity;
+  const limit = term.length >= 10 ? 4 : term.length >= 8 ? 2 : 1;
+  if (Math.abs(term.length - word.length) > limit) return Infinity;
+  let previous = Array.from({ length: word.length + 1 }, (_, index) => index);
+  let earlier = previous;
+  for (let i = 1; i <= term.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= word.length; j++) {
+      const changed = term[i - 1] === word[j - 1] ? 0 : 1;
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + changed);
+      if (i > 1 && j > 1 && term[i - 1] === word[j - 2] && term[i - 2] === word[j - 1]) {
+        current[j] = Math.min(current[j], earlier[j - 2] + 1);
+      }
+    }
+    earlier = previous;
+    previous = current;
+  }
+  return previous[word.length] <= limit ? previous[word.length] : Infinity;
+}
+
+const popularNames = ["dolo 650", "combiflam", "calpol", "crocin advance", "electral"];
 
 function latestBy<T extends SourcedPrice>(prices: T[], key: (price: T) => string) {
   const latest = new Map<string, T>();
@@ -123,28 +163,94 @@ export function lookupPrices(catalog: Catalog, form?: FormData) {
   const id = typeof selection === "string" && selection.length <= 120 ? selection : "";
   const requestedTier = form?.get("tier");
   const tier: Tier = requestedTier === "Y" || requestedTier === "Z" ? requestedTier : "X";
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = (text: string) => terms.every(term => text.toLowerCase().includes(term));
+  const searchText = (text: string) => {
+    const lower = text.toLowerCase();
+    return mode === "procedures" ? lower.replace(/[^\p{L}\p{N}]+/gu, " ") : lower;
+  };
+  const terms = searchText(query).split(/\s+/).filter(Boolean);
+  const includesTerm = (text: string, term: string) => mode === "medicines" && /^\d+$/.test(term)
+    ? new RegExp(`(?:^|[^0-9.])${term}(?![0-9]|\\.\\d)`).test(text)
+    : text.includes(term);
+  const matches = (text: string) => {
+    const searchable = searchText(text);
+    return terms.every(term => includesTerm(searchable, term));
+  };
 
   if (mode === "procedures") {
-    const procedures = catalog.procedures.filter(row => matches(`${row.name} ${row.code}`));
+    const packages = new Map([...procedureTariffs.procedures, ...catalog.procedures].map(row => [row.id, row]));
+    const references = procedureGuide.flatMap(({ category, entries }) =>
+      entries.map(reference => ({ ...reference, category })));
+    const byId = new Map(references.map(reference => [reference.id, reference]));
+    const procedures = [
+      ...Array.from(packages.values(), row => ({ id: row.id, name: row.name, reference: byId.get(row.id), package: row })),
+      ...references.filter(row => !packages.has(row.id))
+        .map(reference => ({ id: reference.id, name: reference.name, reference, package: undefined })),
+    ].filter(row => matches(`${row.name} ${row.package?.code ?? ""} ${row.reference?.name ?? ""} ${row.reference?.category ?? ""}`));
     const procedure = procedures.find(row => row.id === id) ?? procedures[0];
+    const groups = Map.groupBy(procedures, row => row.reference?.category ?? "Other catalog procedures");
     return { mode: "procedures" as const, query, tier, id: procedure?.id ?? "",
-      options: procedures.map(row => ({ id: row.id, label: `${row.name} · ${row.code}` })),
-      result: procedure ? { procedure, benchmark: procedureBenchmark(procedure.id, tier, catalog.procedure_prices) } : null };
+      options: procedures.map(row => ({ id: row.id, label: row.reference?.name ?? row.name })),
+      groups: [...procedureGuide.map(group => group.category), "Other catalog procedures"].flatMap(category => {
+        const rows = groups.get(category);
+        return rows ? [{ category, options: rows.map(row => ({
+          id: row.id,
+          label: row.package ? `${row.reference?.name ?? row.name} · ${row.package.code}` : row.name,
+        })) }] : [];
+      }),
+      result: procedure ? { procedure, benchmark: procedureBenchmark(procedure.id, tier,
+        [...procedureTariffs.procedure_prices as ProcedurePrice[], ...catalog.procedure_prices]) } : null };
   }
 
-  const drugs = catalog.drugs.filter(row => matches(`${row.name} ${row.generic_name} ${row.strength} ${row.pack_quantity} ${row.pack_unit}`));
-  const drug = drugs.find(row => row.id === id) ?? drugs.find(row => !row.is_generic) ?? drugs[0];
-  const options = drugs.map(row => ({ id: row.id, label: `${row.name} · ${row.pack_quantity} ${row.pack_unit}` }));
-  if (!drug) return { mode: "medicines" as const, query, options, id: "", result: null };
+  const pricedNames = new Set(catalog.drugs.map(row => row.name.toLowerCase()));
+  const guidesByName = new Map(medicineGuide.map(guide => [guide.name.toLowerCase(), guide]));
+  const allMedicines = [
+    ...catalog.drugs.map(drug => ({ id: drug.id, drug, guide: guidesByName.get(drug.name.toLowerCase()) })),
+    ...medicineGuide.filter(guide => !pricedNames.has(guide.name.toLowerCase()))
+      .map(guide => ({ id: guide.id, guide, drug: undefined })),
+  ];
+  const exact = allMedicines.filter(({ drug, guide }) => matches([
+    drug?.name, drug?.generic_name, drug?.strength, drug?.pack_quantity, drug?.pack_unit,
+    guide?.name, guide?.ingredients, guide?.category, guide?.strength,
+  ].join(" ")));
+  const scored = exact.length || !terms.length ? [] : allMedicines.map(row => {
+    const searchable = [row.drug?.name, row.drug?.active_ingredient, row.drug?.strength,
+      row.guide?.name, row.guide?.ingredients, row.guide?.strength].join(" ").toLowerCase();
+    const words = searchable.match(/[a-z]+/g) ?? [];
+    const score = terms.reduce((sum, term) => sum + (includesTerm(searchable, term)
+      ? 0 : Math.min(Infinity, ...words.map(word => typoScore(term, word)))), 0);
+    return { row, score };
+  }).filter(entry => Number.isFinite(entry.score)).sort((a, b) => a.score - b.score);
+  const fuzzy = scored.length > 0;
+  const medicines = fuzzy ? scored.filter(entry => entry.score === scored[0].score).map(entry => entry.row) : exact;
+  const selected = medicines.find(row => row.id === id)
+    ?? (!query ? medicines.find(row => (row.drug?.name ?? row.guide?.name)?.toLowerCase() === popularNames[0]) : undefined)
+    ?? medicines.find(row => row.drug && !row.drug.is_generic) ?? medicines[0];
+  const options = medicines.map(({ id, drug, guide }) => ({
+    id, category: guide?.category ?? "Other catalog medicines",
+    name: (drug?.name ?? guide?.name ?? "").toLowerCase(),
+    label: drug ? `${drug.name} · ${drug.pack_quantity} ${drug.pack_unit}`
+      : [guide?.name, guide?.strength].filter(Boolean).join(" · "),
+  }));
+  const groups = Array.from(Map.groupBy(options, option => option.category), ([category, options]) => ({ category, options }));
+  const popular = popularNames.flatMap(name => {
+    const option = options.find(option => option.name === name);
+    return option ? [option] : [];
+  });
+  if (selected && !popular.some(option => option.id === selected.id)) {
+    const current = options.find(option => option.id === selected.id);
+    if (current) popular.unshift(current);
+  }
+  const { drug, guide } = selected ?? {};
+  const lookup = { mode: "medicines" as const, query, options, groups, popular, fuzzy, guide, id: selected?.id ?? "" };
+  if (!drug) return { ...lookup, result: null };
 
   const listings = retailListings(drug.id, catalog.drug_prices);
-  const others = catalog.drug_prices.filter(row => row.drug_id === drug.id && (row.kind === "conditional" || row.kind === "scheme"));
+  const others = latestBy(catalog.drug_prices.filter(row => row.drug_id === drug.id
+    && (row.kind === "conditional" || row.kind === "scheme")), row => `${row.kind}/${row.source}`);
   const ceiling = catalog.drug_prices.filter(row => row.kind === "ceiling" && catalog.drugs.some(candidate =>
     candidate.id === row.drug_id && sameFormulation(drug, candidate)));
   const savings = listings[0] ? genericSavings(drug, listings[0].price_paise, catalog.drugs, catalog.drug_prices) : [];
-  return { mode: "medicines" as const, query, options, id: drug.id,
+  return { ...lookup,
     result: { drug, listings, band: estimatedBand(listings), others, ceiling, savings } };
 }
 

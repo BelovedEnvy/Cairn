@@ -1,4 +1,5 @@
 import type { FileType, RecordKind } from "../wallet/records";
+import type { LabFinding } from "../wallet/lab-findings";
 import type { Drug, DrugPrice, Procedure, ProcedurePrice } from "../pricing/compare";
 
 type ReadOnlyTable<T> = { Row: T; Insert: never; Update: never; Relationships: [] };
@@ -40,6 +41,7 @@ export type Database = {
       drugs: ReadOnlyTable<Drug>;
       drug_prices: ReadOnlyTable<DrugPrice>;
       procedures: ReadOnlyTable<Procedure>;
+      wallet_lab_results: ReadOnlyTable<{ record_id: string; findings: LabFinding[] }>;
       procedure_prices: ReadOnlyTable<ProcedurePrice>;
       wallet_records: {
         Row: WalletRecord;
@@ -63,6 +65,10 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       finalize_wallet_record: { Args: { p_record: string }; Returns: boolean };
+      save_wallet_lab_results: {
+        Args: { p_record: string | null; p_title: string | null; p_findings: LabFinding[] };
+        Returns: string;
+      };
       grant_wallet_consent: {
         Args: {
           p_record: string;

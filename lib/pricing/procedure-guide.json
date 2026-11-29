@@ -1,0 +1,157 @@
+[
+  {
+    "category": "Routine blood and hematology",
+    "entries": [
+      {"id":"lb012","name":"CBC (complete blood count / hemogram)","use":"A blood test that counts red cells, white cells and platelets.","findings":["It also measures hemoglobin, the protein that carries oxygen.","It can give clues to anemia, infection or other blood problems."]},
+      {"id":"lb010","name":"ESR (erythrocyte sedimentation rate)","use":"A blood test that measures how quickly red cells settle.","findings":["Faster settling can be a sign of inflammation.","It does not identify the cause."]},
+      {"id":"pbs","name":"Peripheral blood smear (PBS)","use":"A thin layer of blood is examined under a microscope.","findings":["It shows the size, shape and appearance of blood cells.","It can help explain unusual blood counts."]},
+      {"id":"reticulocytes","name":"Reticulocyte count","use":"A blood test that counts young red blood cells.","findings":["It shows how actively the body is making new red cells.","It can help explain an abnormal red-cell count."]},
+      {"id":"abo-rh","name":"Blood grouping and Rh typing (ABO-Rh)","use":"A blood test that identifies blood type.","findings":["It reports the ABO group and whether the Rh factor is present.","It is used in transfusion matching and pregnancy care."]},
+      {"id":"pt-inr","name":"PT/INR (prothrombin time)","use":"A blood test that times how long a sample takes to clot.","findings":["INR is a standard way of reporting the result.","It can be used to monitor warfarin."]},
+      {"id":"aptt","name":"aPTT (activated partial thromboplastin time)","use":"A blood test that times clotting in a different part of the clotting process from PT.","findings":["It can show that clotting is slower than expected.","It can also be used to monitor some forms of heparin."]},
+      {"id":"d-dimer","name":"D-dimer","use":"A blood test for a piece left behind when a clot breaks down.","findings":["It helps assess possible blood clots in certain situations.","Other conditions can also raise it."]},
+      {"id":"iron-tibc","name":"Serum iron and TIBC","use":"Blood tests for iron and the blood's capacity to carry it.","findings":["Together they show how much of that capacity is being used.","They help assess iron problems."]},
+      {"id":"ferritin","name":"Serum ferritin","use":"A blood test for a protein that stores iron.","findings":["It helps estimate the body's iron stores.","Inflammation can also affect the result."]},
+      {"id":"hb-electrophoresis","name":"Hemoglobin (Hb) electrophoresis / HPLC","use":"A blood test that separates different forms of hemoglobin.","findings":["It shows which forms are present and in what amounts.","It can help identify inherited hemoglobin disorders."]}
+    ]
+  },
+  {
+    "category": "Diabetes and metabolism",
+    "entries": [
+      {"id":"fbs","name":"Fasting blood sugar (FBS)","use":"A blood test that measures glucose after a period without food.","findings":["It shows the blood sugar level at that point in time.","It can help assess diabetes."]},
+      {"id":"ppbs","name":"Post-meal blood sugar (PPBS / postprandial blood sugar)","use":"A blood sugar test taken at a set time after a meal.","findings":["It shows how high blood sugar is at that point.","It can help monitor blood sugar control."]},
+      {"id":"rbs","name":"Random blood sugar (RBS)","use":"A blood sugar test that can be taken without fasting.","findings":["It shows the glucose level at the time of the sample.","Recent meals can affect the result."]},
+      {"id":"lb122","name":"HbA1c (average blood sugar)","use":"A blood test that measures how much sugar is attached to hemoglobin.","findings":["It reflects average blood sugar over roughly two to three months.","It is used to assess and monitor diabetes."]},
+      {"id":"ogtt","name":"Oral glucose tolerance test (OGTT)","use":"Blood sugar is measured before and after a glucose drink.","findings":["The readings show how the body handles the sugar over time.","It can be used in diabetes and pregnancy assessments."]},
+      {"id":"fasting-insulin","name":"Fasting serum insulin","use":"A blood test that measures insulin after fasting.","findings":["Insulin helps move glucose from the blood into cells.","The result is often considered alongside blood sugar."]},
+      {"id":"c-peptide","name":"C-peptide","use":"A blood test for a substance released when the body makes insulin.","findings":["It helps show how much insulin the body is making on its own.","The result is often compared with blood sugar."]}
+    ]
+  },
+  {
+    "category": "Liver, kidney and pancreas",
+    "entries": [
+      {"id":"lb124","name":"Liver function tests (LFT)","use":"A group of blood tests for liver-related proteins, enzymes and pigments.","findings":["It can show signs of liver injury or problems with bile flow.","The pattern helps guide further assessment."]},
+      {"id":"kft-rft","name":"Kidney function tests (KFT / RFT)","use":"A group of tests that commonly includes blood creatinine and urea.","findings":["It can help show how well the kidneys filter waste.","The exact tests included vary by lab."]},
+      {"id":"serum-electrolytes","name":"Serum electrolytes (sodium, potassium and chloride / Na K Cl)","use":"A blood test for salts such as sodium, potassium and chloride.","findings":["It can show whether these levels are out of balance.","Fluid loss, medicines and other conditions can affect the result."]},
+      {"id":"uric-acid","name":"Serum uric acid","use":"A blood test for uric acid, a waste product.","findings":["It shows whether the level is high or low.","It may be considered when assessing gout or some kidney stones."]},
+      {"id":"amylase","name":"Serum amylase","use":"A blood test for an enzyme that helps digest carbohydrates.","findings":["It can give clues about pancreas or salivary gland problems.","The level can change for several reasons."]},
+      {"id":"lipase","name":"Serum lipase","use":"A blood test for an enzyme that helps digest fats.","findings":["It can give clues about inflammation of the pancreas.","The result is assessed with symptoms and other findings."]},
+      {"id":"calcium-phosphorus","name":"Serum calcium and phosphorus","use":"Blood tests for two minerals used by bones and other parts of the body.","findings":["They can show when mineral levels are out of balance.","Kidney and hormone problems can affect these levels."]}
+    ]
+  },
+  {
+    "category": "Heart, cholesterol and inflammation",
+    "entries": [
+      {"id":"lb125","name":"Lipid profile (cholesterol and triglycerides)","use":"A blood test for cholesterol and other fats.","findings":["It commonly measures LDL, HDL and triglycerides.","Clinicians use these levels as part of heart and blood vessel risk assessment."]},
+      {"id":"crp","name":"CRP and hs-CRP","use":"Blood tests for C-reactive protein, a marker of inflammation.","findings":["The high-sensitivity version measures smaller changes.","The two versions can serve different purposes."]},
+      {"id":"troponin","name":"High-sensitivity troponin I or T","use":"A blood test for a protein released when heart muscle is injured.","findings":["It helps assess possible heart muscle damage.","Timing and repeat measurements can matter."]},
+      {"id":"ck-mb","name":"Creatine kinase (CPK / CK-MB)","use":"A blood test for an enzyme found in muscle.","findings":["CK-MB is one form associated with heart muscle.","Results can help assess muscle injury."]},
+      {"id":"bnp","name":"BNP or NT-proBNP","use":"A blood test for substances released when the heart is under strain.","findings":["It can help assess possible heart failure.","Other conditions can also affect the level."]},
+      {"id":"homocysteine","name":"Serum homocysteine","use":"A blood test for an amino acid called homocysteine.","findings":["It shows whether the level is raised.","Vitamin levels and other factors can affect it."]}
+    ]
+  },
+  {
+    "category": "Thyroid, vitamins and hormones",
+    "entries": [
+      {"id":"tft","name":"Thyroid function tests (TFT / T3 / T4 / TSH)","use":"Blood tests that look at thyroid hormones and the signal that controls them.","findings":["They can show signs of an overactive or underactive thyroid.","The tests are interpreted together."]},
+      {"id":"anti-tpo","name":"Thyroid peroxidase antibodies (Anti-TPO)","use":"A blood test for antibodies that target a thyroid protein.","findings":["It can give clues that the immune system is affecting the thyroid.","It does not measure how well the thyroid works."]},
+      {"id":"vitamin-d","name":"Vitamin D (25-OH)","use":"A blood test for the main form of vitamin D measured in the blood.","findings":["It helps assess the body's vitamin D level.","It may be used when looking into bone or mineral problems."]},
+      {"id":"vitamin-b12","name":"Vitamin B12","use":"A blood test that measures vitamin B12.","findings":["It can help find a shortage of this vitamin.","It may help explain some blood or nerve problems."]},
+      {"id":"beta-hcg","name":"Beta-hCG (pregnancy blood test)","use":"A blood test for a hormone that rises during pregnancy.","findings":["It can detect the hormone and measure its level.","A single result cannot show where a pregnancy is located."]},
+      {"id":"fsh-lh","name":"FSH and LH","use":"Blood tests for two hormones involved in reproduction.","findings":["They help assess how the ovaries or testes are being signaled.","Levels can vary with age and the menstrual cycle."]},
+      {"id":"prolactin","name":"Serum prolactin","use":"A blood test for a hormone involved in making breast milk.","findings":["It can show whether the level is unusually high.","Pregnancy, medicines and other factors can affect it."]},
+      {"id":"amh","name":"Anti-Müllerian hormone (AMH)","use":"A blood test for a hormone made by cells in the ovaries and testes.","findings":["In fertility care it can help estimate the remaining egg supply.","It does not predict whether someone will get pregnant."]},
+      {"id":"testosterone","name":"Total and free testosterone","use":"Blood tests that measure all testosterone or the portion not bound to proteins.","findings":["They can help assess hormone-related concerns.","The two measures answer different questions."]},
+      {"id":"cortisol","name":"Serum cortisol","use":"A blood test for a hormone made by the adrenal glands.","findings":["It helps assess whether the level is unusually high or low.","Time of day can affect the result."]}
+    ]
+  },
+  {
+    "category": "Infection and fever",
+    "entries": [
+      {"id":"hiv","name":"HIV 1 and 2 (Tridot / ELISA)","use":"Blood tests that look for signs of HIV infection.","findings":["Some check antibodies and some also check for part of the virus.","Timing and follow-up testing matter."]},
+      {"id":"hbsag","name":"Hepatitis B surface antigen (HBsAg)","use":"A blood test for a protein on the hepatitis B virus.","findings":["Finding it can indicate a current hepatitis B infection.","Other tests help clarify the stage of infection."]},
+      {"id":"anti-hcv","name":"Hepatitis C antibody (Anti-HCV)","use":"A blood test for antibodies to hepatitis C.","findings":["It can show past exposure to the virus.","A different test checks whether the infection is current."]},
+      {"id":"dengue","name":"Dengue NS1 and IgM / IgG antibodies","use":"Blood tests that look for a dengue virus protein or antibodies.","findings":["They provide different clues depending on when the sample is taken.","A single IgG result does not establish a current infection."]},
+      {"id":"malaria","name":"Malaria parasite test","use":"A blood test that looks for malaria parasites or their proteins.","findings":["A lab may use a microscope or a rapid test.","Different methods provide different details."]},
+      {"id":"typhoid","name":"Typhoid antibody tests (Widal / TyphiDot IgM)","use":"Blood tests that look for antibodies linked to typhoid.","findings":["They cannot reliably confirm typhoid by themselves.","Blood culture looks for the bacteria directly."]},
+      {"id":"chikungunya","name":"Chikungunya IgM","use":"A blood test for an antibody the body can make after chikungunya infection.","findings":["It can provide a clue to a recent infection.","Timing and follow-up tests can affect interpretation."]},
+      {"id":"scrub-leptospira","name":"Scrub typhus and leptospirosis IgM","use":"Separate blood tests for antibodies to the germs that cause these infections.","findings":["They can provide clues during an assessment of fever.","Timing and other test findings matter."]},
+      {"id":"syphilis","name":"Syphilis blood tests (VDRL / RPR)","use":"Blood tests that look for an antibody response linked to syphilis.","findings":["They can help screen for infection or monitor response to treatment.","A different test is usually used to confirm the finding."]},
+      {"id":"mantoux","name":"Mantoux skin test (TST)","use":"A small amount of test liquid is placed under the skin.","findings":["A clinician checks for a raised area later.","It can suggest TB infection but does not distinguish active disease."]},
+      {"id":"igra","name":"TB blood test (IGRA / QuantiFERON-TB)","use":"A blood test that checks the immune response to TB proteins.","findings":["It can suggest TB infection.","Other checks are needed to assess active TB disease."]},
+      {"id":"sputum-tb","name":"Sputum AFB and GeneXpert","use":"Tests on mucus coughed up from the lungs.","findings":["AFB microscopy looks for certain bacteria. GeneXpert can detect TB genetic material.","Some GeneXpert tests also look for rifampicin resistance."]},
+      {"id":"viral-rt-pcr","name":"RT-PCR (viral swab)","use":"A lab test on a swab that looks for genetic material from a specific virus.","findings":["It checks for the virus named in the test.","Timing and sample quality can affect the result."]}
+    ]
+  },
+  {
+    "category": "Autoimmune tests, arthritis and tumor markers",
+    "entries": [
+      {"id":"ra-factor","name":"Rheumatoid factor (RA factor / RF)","use":"A blood test for an antibody called rheumatoid factor.","findings":["It can support an assessment for rheumatoid arthritis.","It can also be found in other conditions."]},
+      {"id":"anti-ccp","name":"Anti-CCP antibodies","use":"A blood test for antibodies linked to rheumatoid arthritis.","findings":["It helps assess whether joint symptoms may be related to that disease.","Other findings are needed to interpret it."]},
+      {"id":"ana","name":"Antinuclear antibodies (ANA)","use":"A blood test for antibodies that react with parts of cells.","findings":["It can help assess some conditions where the immune system attacks the body.","A positive result alone does not identify a disease."]},
+      {"id":"aso","name":"ASO titre","use":"A blood test for an antibody made after certain strep infections.","findings":["It can give clues about a recent strep infection.","It is sometimes used when checking for later complications."]},
+      {"id":"psa","name":"Prostate-specific antigen (PSA)","use":"A blood test for a protein made by the prostate.","findings":["It can help assess prostate changes.","An enlarged or inflamed prostate can also raise PSA."]},
+      {"id":"ca-125","name":"CA-125","use":"A blood test for a protein that can be raised in ovarian cancer.","findings":["It may help monitor treatment or assess a finding alongside other tests.","Some non-cancer conditions can also raise it."]},
+      {"id":"cea-afp","name":"CEA and AFP","use":"Separate blood tests for proteins used as tumor markers in certain settings.","findings":["They can help assess or monitor some cancers.","They can change for other reasons and cannot diagnose cancer on their own."]}
+    ]
+  },
+  {
+    "category": "Urine, stool and microbiology",
+    "entries": [
+      {"id":"lb001","name":"Routine urine test and microscopy","use":"A lab checks the appearance and contents of a urine sample.","findings":["It can detect substances such as protein or blood and cells seen under a microscope.","It can give clues to urinary or kidney problems."]},
+      {"id":"urine-culture","name":"Urine culture and sensitivity","use":"A lab tries to grow germs from a urine sample.","findings":["It can identify bacteria linked to a urinary infection.","Sensitivity testing checks which antibiotics can stop their growth in the lab."]},
+      {"id":"urine-albumin","name":"Urine albumin (microalbumin / ACR)","use":"A urine test that looks for small amounts of albumin, a blood protein.","findings":["ACR compares albumin with urine creatinine to account for how dilute the sample is.","Albumin in urine can be an early sign of kidney damage."]},
+      {"id":"lb003","name":"Routine stool test and microscopy","use":"A lab checks a stool sample and may examine it under a microscope.","findings":["It can look for parasites, their eggs or other findings.","The exact checks depend on what the lab was asked to test."]},
+      {"id":"lb004","name":"Stool test for hidden blood (FOBT)","use":"A test on a stool sample for blood too small to see.","findings":["It can help detect bleeding somewhere in the digestive tract.","It does not identify the source of bleeding."]},
+      {"id":"blood-culture","name":"Blood culture and sensitivity","use":"A lab checks whether bacteria or fungi grow from a blood sample.","findings":["It can help identify a bloodstream infection.","Sensitivity testing can check which medicines act against a detected germ."]},
+      {"id":"throat-pus-culture","name":"Throat or pus culture and sensitivity","use":"A lab grows germs from a throat swab or sample of pus.","findings":["It can identify germs in the sampled area.","Sensitivity testing can show how bacteria respond to antibiotics in the lab."]},
+      {"id":"semen-analysis","name":"Semen analysis","use":"A lab examines a semen sample.","findings":["It can measure sperm count, movement and shape.","These findings can help assess fertility."]}
+    ]
+  },
+  {
+    "category": "Radiology and imaging",
+    "entries": [
+      {"id":"x-ray","name":"X-ray (chest, spine, limbs or KUB)","use":"An X-ray makes pictures using a small amount of radiation.","findings":["It shows the part being examined, such as bones or the chest.","A KUB X-ray covers the kidney, ureter and bladder area."]},
+      {"id":"usg-abdomen","name":"Whole abdomen and pelvis ultrasound (USG)","use":"A scan that uses sound waves to make pictures inside the abdomen and pelvis.","findings":["It can show the size and shape of organs.","What it can detect depends on which organs are examined."]},
+      {"id":"obstetric-usg","name":"Pregnancy ultrasound (NT / TIFFA / growth)","use":"A sound-wave scan that shows the developing baby.","findings":["NT, anatomy (TIFFA) and growth scans look at different things.","They can assess measurements, body structures or growth depending on the scan."]},
+      {"id":"doppler","name":"Color Doppler ultrasound","use":"An ultrasound that uses color to show how blood moves.","findings":["It can show the direction and speed of blood flow.","It can help find changes in flow through vessels."]},
+      {"id":"ct","name":"CT scan","use":"A scan that combines many X-ray pictures into detailed slices.","findings":["It shows organs, bones and other structures in the area being scanned.","The area and use of contrast depend on the test."]},
+      {"id":"mri","name":"MRI scan","use":"A scan that uses a strong magnet and radio waves.","findings":["It makes detailed pictures of tissues inside the body.","What it can show depends on the area being scanned."]},
+      {"id":"mrcp","name":"MRCP (MRI of the bile and pancreatic ducts)","use":"A type of MRI that pictures the tubes carrying bile and pancreatic fluid.","findings":["It can show blocked or widened ducts.","It may help locate a stone or another cause of blockage."]},
+      {"id":"pet-ct","name":"PET-CT scan","use":"A scan that combines CT pictures with images from a small amount of tracer.","findings":["It shows where the tracer collects in the body.","Areas of uptake can have different causes."]},
+      {"id":"mammography","name":"Mammography","use":"A low-dose X-ray of the breast.","findings":["It can show changes such as lumps or small calcium spots.","It may be used for screening or to look into a breast concern."]},
+      {"id":"dexa","name":"DEXA bone density scan","use":"A scan that uses low-dose X-rays to measure bone density.","findings":["It often checks the hip or spine.","It can help assess bone weakness and fracture risk."]},
+      {"id":"hsg","name":"HSG (X-ray of the uterus and fallopian tubes)","use":"An X-ray taken after dye is placed in the uterus.","findings":["It shows the shape of the uterine cavity and whether dye passes through the tubes.","It can help assess whether a tube is blocked."]},
+      {"id":"opg","name":"Panoramic dental X-ray (OPG)","use":"An X-ray that makes a wide picture of the teeth and jaws.","findings":["It shows teeth, jawbones and nearby structures in one image.","It can reveal teeth that have not come through the gums."]}
+    ]
+  },
+  {
+    "category": "Heart, lungs, nerves and hearing",
+    "entries": [
+      {"id":"ecg","name":"ECG / EKG (heart tracing)","use":"Electrodes on the skin record the heart's electrical signals.","findings":["The tracing shows heart rate and rhythm.","It can also give clues about other heart problems."]},
+      {"id":"echo","name":"2D echo (heart ultrasound)","use":"A sound-wave scan that makes moving pictures of the heart.","findings":["It shows how the heart chambers and valves move.","It helps assess how well the heart pumps."]},
+      {"id":"tmt","name":"Treadmill test (TMT / exercise stress test)","use":"Heart activity is recorded while a person exercises on a treadmill.","findings":["It shows how heart rate, rhythm and the tracing change during exercise.","It may give clues about blood flow to the heart under effort."]},
+      {"id":"holter","name":"Holter heart monitor","use":"A portable recorder tracks the heart's electrical signals over time.","findings":["It can capture rhythm changes during everyday activities.","It may pick up changes missed by a short heart tracing."]},
+      {"id":"abpm","name":"24-hour blood pressure monitoring (ABPM)","use":"A portable cuff measures blood pressure repeatedly during the day and night.","findings":["It shows patterns and changes over a full day.","It helps compare readings outside and inside the clinic."]},
+      {"id":"ct-coronary","name":"CT coronary angiography","use":"A CT scan that uses dye to show the arteries supplying the heart.","findings":["It can show plaque and areas where the arteries have narrowed.","It creates images without threading a tube into those arteries."]},
+      {"id":"coronary-cath","name":"Coronary angiography (cath lab)","use":"A thin tube is used to deliver dye for X-ray pictures of the heart arteries.","findings":["The pictures show how dye moves through the arteries.","They can reveal narrowed or blocked areas."]},
+      {"id":"spirometry","name":"Spirometry (PFT / lung function)","use":"A breathing test using a mouthpiece and measuring device.","findings":["It measures how much air is breathed out and how fast.","It can help detect problems with airflow."]},
+      {"id":"eeg","name":"EEG (brain wave recording)","use":"Electrodes on the scalp record the brain's electrical activity.","findings":["It shows patterns in that activity over time.","It can help assess some seizure disorders."]},
+      {"id":"ncv-emg","name":"Nerve conduction and muscle tests (NCV / EMG)","use":"One test measures signals along nerves. The other records muscle electrical activity.","findings":["Together they help show how nerves and muscles are working.","They can help locate where a problem may be."]},
+      {"id":"audiometry","name":"Audiometry (hearing test)","use":"A hearing test using sounds of different pitches and loudness.","findings":["It measures the quietest sounds a person can hear.","Some versions also check how clearly speech is heard."]}
+    ]
+  },
+  {
+    "category": "Endoscopy, biopsy and screening",
+    "entries": [
+      {"id":"upper-gi","name":"Upper digestive endoscopy (OGD / upper GI)","use":"A thin camera is passed through the mouth to look inside the upper digestive tract.","findings":["It shows the food pipe, stomach and first part of the small intestine.","The clinician can also take a small sample."]},
+      {"id":"colonoscopy","name":"Colonoscopy","use":"A flexible camera is used to look inside the large intestine.","findings":["It can show growths, inflammation or sources of bleeding.","The clinician can take samples or remove some growths."]},
+      {"id":"bronchoscopy","name":"Bronchoscopy","use":"A thin camera is used to look inside the breathing tubes.","findings":["It can show changes, blockages or bleeding in the airways.","The clinician can also collect samples."]},
+      {"id":"fnac","name":"Fine-needle aspiration (FNAC)","use":"A thin needle collects cells from a lump or other area.","findings":["A lab examines those cells under a microscope.","It can help identify what kind of change is present."]},
+      {"id":"tissue-biopsy","name":"Tissue biopsy","use":"A small piece of tissue is removed for lab examination.","findings":["The lab checks the cells and how the tissue is arranged.","It can help identify conditions such as inflammation or cancer."]},
+      {"id":"pap-lbc","name":"Cervical cell test (Pap smear / LBC)","use":"Cells are collected from the cervix and checked in a lab.","findings":["The test can find abnormal cell changes.","LBC is a way of preparing the sample in liquid."]},
+      {"id":"bone-marrow","name":"Bone marrow aspiration and biopsy","use":"Samples of liquid marrow and sometimes a small core are taken from inside a bone.","findings":["A lab checks the cells that make blood.","This can help explain unusual blood counts or assess some blood disorders."]},
+      {"id":"abg","name":"Arterial blood gas (ABG)","use":"A blood sample from an artery is tested.","findings":["It measures oxygen, carbon dioxide and how acidic the blood is.","It helps assess breathing and how the body balances acids."]}
+    ]
+  }
+]
