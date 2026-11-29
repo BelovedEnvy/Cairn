@@ -228,7 +228,7 @@ export function lookupPrices(catalog: Catalog, form?: FormData) {
   const options = medicines.map(({ id, drug, guide }) => ({
     id, category: guide?.category ?? "Other catalog medicines",
     name: (drug?.name ?? guide?.name ?? "").toLowerCase(),
-    label: drug ? `${drug.name} · ${drug.pack_quantity} ${drug.pack_unit}`
+    label: drug ? `${drug.name} · ${drug.strength} · ${drug.pack_quantity} ${drug.pack_unit}`
       : [guide?.name, guide?.strength].filter(Boolean).join(" · "),
   }));
   const groups = Array.from(Map.groupBy(options, option => option.category), ([category, options]) => ({ category, options }));

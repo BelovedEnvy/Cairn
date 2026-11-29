@@ -56,7 +56,7 @@ function PriceDetails({ label, children }: { label: string; children: ReactNode 
 }
 
 function MedicineInformation({ id, guide }: { id: string; guide?: MedicineGuide }) {
-  const reference = medicineReference(id);
+  const reference = medicineReference(id) ?? (guide && medicineReference(guide.id));
   const prescription = guide?.prescription ?? reference?.prescription;
   const unavailable = "Information unavailable. Ask your pharmacist.";
   const fields = [
@@ -158,7 +158,7 @@ function MedicinePrices({ drug, listings, band, others, ceiling, savings, guide 
         <PriceRows rows={others} />
         <p className="wallet-muted">Retail price unavailable for this pack. Confirm with the pharmacy.</p>
       </div> : <div className="clinical-stack">
-        <p className="trail-start wallet-muted">No comparable retail listings in this sample.</p>
+        <p className="trail-start wallet-muted">No verified retail price for this pack. Confirm with the pharmacy.</p>
         <a className="wallet-button" href="#price-selection">Choose another pack</a>
       </div>}
     </section>

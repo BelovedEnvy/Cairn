@@ -150,3 +150,23 @@ test("medicine catalog offers a short default list and preserves prescription an
   assert.deepEqual([tariff.low, tariff.high], [13400, 15800]);
   assert.equal(tariff.rates[0].observed_on, "2025-10-13");
 });
+
+test("verified pharmacy prices use exact packs and exclude conditional offers from the retail range", () => {
+  const form = new FormData();
+  form.set("query", "Azithral 500");
+  const { result } = lookupPrices(catalog, form);
+  assert.equal(result.drug.pack_quantity, 5);
+  assert.deepEqual(result.listings.map(row => row.source).sort(), ["Apollo Pharmacy", "Tata 1mg"]);
+  assert.ok(result.listings.every(row => row.observed_on === "2026-11-29" && row.price_basis === "pack"));
+  assert.equal(result.others.find(row => row.source === "PharmEasy").kind, "conditional");
+  assert.equal(result.band, null);
+
+  form.set("query", "Electral");
+  const electral = lookupPrices(catalog, form).result;
+  assert.equal(electral.drug.strength, "21.8 g per sachet");
+  assert.equal(electral.drug.pack_quantity, 1);
+  form.set("query", "Omez-D");
+  const unverified = lookupPrices(catalog, form);
+  assert.equal(unverified.guide.name, "Omez-D");
+  assert.equal(unverified.result, null);
+});
