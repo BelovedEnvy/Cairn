@@ -36,6 +36,8 @@ Cairn is a patient-owned health wallet with a public price comparison tool. Add 
 - AI never decides. It may organize or summarize source material and prepare drafts for review. Preserve provenance and make uncertainty visible.
 - Require an accountable human to confirm any consequential output before it changes a record, is communicated as clinical guidance, or triggers an action. A qualified clinician confirms clinical judgments.
 - Never delegate diagnosis, triage, treatment decisions, or orders to a model. Store model drafts separately from confirmed records.
+- Keep structured lab values owner-only, including when the original report is shared. Require review of extracted values and validate lab input server-side. Briefings compare confirmed values only with the range recorded from the report. Leave missing limits unclassified, keep critical alerts with the lab or clinician, and keep report data out of model calls.
+- Use verifiable medicine references. Identify missing information and unverified prescription status. Keep reference copy descriptive and leave treatment decisions to clinicians.
 - Keep pricing separate from the wallet and clinical decisions. Use sourced, dated observations. A formulation match supports a price comparison. Product-specific equivalence requires evidence.
 - Keep inconsistency flagging and triage simulations on fictional data. The authenticated timeline displays source records. The simulations have no connection to patient data, orders, or queue priority.
 
@@ -44,7 +46,7 @@ Cairn is a patient-owned health wallet with a public price comparison tool. Add 
 | Module | Entry points | Implementation and data |
 | --- | --- | --- |
 | Foundation and auth | `/`, `/sign-in`, `/sign-up`, `proxy.ts` | `app/layout.tsx`, `components/auth/`, `lib/auth/`, `lib/supabase/`, `lib/design/`, `components/ui/`, and `styles/`. Supabase Auth controls sign-up throttling and email confirmation. Proxy refreshes auth cookies. Protected pages and actions verify the session and rely on RLS. |
-| Health Wallet | `/wallet`, `/wallet/add`, `/wallet/[id]`, `/wallet/[id]/original`, `/wallet/shared` | `components/wallet/`, `lib/wallet/`, `wallet_records`, `wallet_consents`, and private `cairn-records` Storage. PDF and OCR processing run in the browser. |
+| Health Wallet | `/wallet`, `/wallet/add`, `/wallet/[id]`, `/wallet/[id]/original`, `/wallet/shared` | `components/wallet/`, `lib/wallet/`, `wallet_records`, `wallet_consents`, owner-only `wallet_lab_results`, and private `cairn-records` Storage. PDF and OCR processing run in the browser. |
 | Price Engine | `/prices` | `components/pricing/` and `lib/pricing/`. The server searches the read-only Supabase catalog or bundled dated fallback. Quote amounts stay in the browser. |
 | Inconsistency Flagging | `/wallet/clinical`, `/clinical-demo` | The private timeline uses owner-scoped wallet metadata. `components/clinical/sample-review.tsx` and `lib/clinical/review.ts` produce a source-linked checklist for fictional notes. |
 | Triage | `/triage` | `components/clinical/triage-workbench.tsx` and `lib/clinical/esi.ts`. The server validates structured manual inputs. Complaint text and review state stay in the page. |

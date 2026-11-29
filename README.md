@@ -1,6 +1,6 @@
 # Cairn
 
-Cairn is a Next.js app with a private patient-owned record wallet at `/wallet` and a public price comparison at `/prices`. The pricing sample runs without credentials. The wallet uses Supabase Auth, Postgres, and Storage. [Live demo on Vercel](https://cairn-six-neon.vercel.app/)
+Cairn is a patient-owned health wallet with public medicine and procedure price comparisons. It runs on Next.js and TypeScript, uses Supabase Auth, Postgres, and Storage for the wallet, and is hosted on Vercel. The bundled price catalog runs without credentials. [Live demo on Vercel](https://cairn-six-neon.vercel.app/)
 
 ## Clinical review prototype
 
@@ -34,7 +34,7 @@ Open [Cairn locally](http://localhost:3000). To connect Supabase, create a local
    ```
 
 5. In **Database → Extensions**, verify `vector` is enabled. The migration installs pgvector in `extensions` on a fresh project. Embedding dimensions and indexes can be chosen when a model and retrieval requirements exist. [pgvector](https://supabase.com/docs/guides/database/extensions/pgvector)
-6. In **Table Editor**, verify RLS is enabled on `wallet_records` and `wallet_consents`. The pricing catalog tables are public and read-only. Their rows contain published prices with source URLs and dates. [Postgres RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
+6. In **Table Editor**, verify RLS is enabled on `wallet_records`, `wallet_consents`, and `wallet_lab_results`. The pricing catalog tables are public and read-only. Their rows contain published prices with source URLs and dates. [Postgres RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
 7. In **Storage**, verify `cairn-records` is private, has a 6 MB cap, and accepts PDF, JPEG, PNG, and WebP. The upload policy requires a reservation on an owner-scoped path. Cairn downloads originals through the uncached S3 endpoint using the signed-in account’s JWT. The policy permits only `GetObject` for owners and active consent recipients. [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) · [S3 session-token authentication](https://supabase.com/docs/guides/storage/s3/authentication#session-token)
 
 ## Wallet and consent
@@ -43,6 +43,7 @@ Open [Cairn locally](http://localhost:3000). To connect Supabase, create a local
 
 - Add a PDF or a photo of a paper report, optionally captured with a phone camera. Record type, source, date when known, and page count are saved in Postgres. The original is reserved and uploaded to `cairn-records/<account UUID>/<record UUID>`, then finalized. An interrupted upload can be resumed with the same original. The wallet uses the signed-in patient's private Supabase storage. On-device processing is available during import, and the long-term wallet requires a network connection.
 - PDF.js counts pages and reads embedded text. Scanned pages and photos can use English Tesseract.js OCR. Worker code, fonts, and the model are copied from npm packages at dev and build time and served from the Cairn origin. Recognition runs in the browser. Extracted text is optional, editable before saving, and capped at 80,000 characters. PDFs are limited to 40 pages and must be unlocked. [PDF.js examples](https://mozilla.github.io/pdf.js/examples/) · [Tesseract.js API](https://github.com/naptha/tesseract.js/blob/master/docs/api.md)
+- **Lab reports.** Scan a PDF or image, or enter values by hand. Check extracted rows against the original before saving. Structured values and their report reference ranges stay owner-only, including when a consent grant covers the original and its transcript. The briefing compares saved values with the report’s own limits and points to general urgent-care guidance. A clinician interprets the results. No model processes the report.
 - The owner chooses one record, supplies a verified Cairn account email and purpose, selects 1 hour, 24 hours, or 7 days, and explicitly confirms. The grant binds to the recipient's account UUID and covers the original, metadata, and any saved extracted text. There is one active grant per record and recipient. Reconsenting after expiry or revocation replaces that pair's previous grant with a new ID.
 - Recipients find active shares under **Shared with me**. RLS rechecks access for each record read and authenticated download. Expiry and revocation stop future Cairn access. A recipient may keep a copy already downloaded. Cairn does not send a share email or create bearer download links.
 - Use synthetic data for development and hosting checks. The wallet currently supports owner uploads, viewing, downloading, and consent management. Record deletion and account retention workflows need a coordinated Storage and database lifecycle.
@@ -60,11 +61,12 @@ The sample links each observation to its original pharmacy listing or public sch
 The Jan Aushadhi brochure reports historical scheme prices and unnamed branded price references for the same pack size. These figures stay outside the retail estimate and quote screening. The added outpatient and lab benchmarks use the published CGHS Tier I schedule. [PMBI medicine brochure](https://www.pmbi.co.in/Data/eBrochure/PMBI%20MEDICINES%20BROCHURE_18102024.pdf) · [CGHS schedule](https://dgehs.delhi.gov.in/sites/default/files/DGHS/universal/cghs_rate.pdf)
 
 - **Medicine prices.** Compare the exact product and pack across sellers. The estimated normal band is the 20th through 80th percentile of the latest unconditional pack observation per seller, with a three-seller minimum. The interface shows the median, observed range, and snapshot dates. Order-minimum offers, PMBI scheme prices, and NPPA ceilings are excluded from the estimate. NPPA ceilings are separate per-unit regulatory references with tax context.
+- **Medicine search and references.** Browse by category or search by brand and ingredient with typo matching. Reference panels explain general use, side effects, reportable symptoms, cautions, interactions, and Indian prescription status where documented. Some entries have reference information only. The catalog identifies missing pack prices and reference details.
 - **Generic comparisons.** Match the published ingredient, strength, dosage form, route, release type, and pack size. Savings are exact differences in paise between the dated listed prices. PMBI documents batch testing. Matching label fields and scheme quality controls do not establish bioequivalence for a particular product pair. [PMBI quality FAQ](https://www.janaushadhi.gov.in/faq) · [CDSCO bioequivalence guidance](https://www.cdsco.gov.in/opencms/opencms/en/bioequi_bioavail/)
 - **Procedures.** Match the CGHS package code, city tier, and package scope. The range spans published facility classes within the selected tier. It is a reimbursement benchmark for covered care. It does not represent private self-pay market prices. [CGHS 2025 schedule](https://dtl.gov.in/WriteReadData/userfiles/file/CGHS%20rate%20list%202025_merged.pdf)
 - **Quote flags.** Figures above the upper estimate or benchmark are flagged for review. The tool cannot determine whether a charge is unlawful or recommend treatment, a medicine, or a substitution.
 
-The dated rows are in `lib/pricing/catalog.json` and the price-catalog migration. Keep the bundled and seeded versions in sync. Add source and price scope for each future observation.
+The seeded dated prices are in `lib/pricing/catalog.json` and the pricing migrations. Keep those versions in sync. The library also bundles a procedure guide and supplemental dated CGHS tariffs. Record the source, date, and scope for every new price observation.
 
 ## Triage assist
 
@@ -86,7 +88,7 @@ Use the **Next.js** preset, repository root, and Node.js 24. The default install
 
 For local development, use `.env.local`. On Vercel, configure Production and any Preview that uses the wallet. Apply the migrations to each target database and redeploy after changing the configuration. The public pricing and fictional clinical demos run without credentials. Cairn uses only public project keys and user sessions. [Vercel environment variables](https://vercel.com/docs/environment-variables) · [Supabase SSR setup](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
 
-Verify a preview on its generated URL before publishing production. For a checkout without a connected Git repository, link the existing Vercel project, run `npx vercel deploy` for a preview, then run `npx vercel --prod` for production. [Deploying from the Vercel CLI](https://vercel.com/docs/projects/deploy-from-cli)
+The hosted Cairn project uses CLI deployments. Link the existing Vercel project with `npx vercel link`, verify a preview with `npx vercel deploy`, then run `npx vercel --prod` for production. Pushing to GitHub publishes the source separately. [Deploying from the Vercel CLI](https://vercel.com/docs/projects/deploy-from-cli)
 
 ## Design and registry
 
