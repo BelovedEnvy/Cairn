@@ -75,6 +75,12 @@ Open `/triage` to review a preloaded fictional adult case. Choose a different sa
 - The prototype implements adult decision points A–D from the Emergency Nurses Association's ESI v5 handbook. Clinicians enter the lifesaving and high-risk findings and estimate distinct resource types. Point D checks adult heart rate, respiratory rate and oxygen saturation thresholds for every resource-based level. A flagged value puts the suggestion on hold for reassessment. Blood pressure and temperature are collected for context and have no separate numeric scoring rules in this prototype. Chief-complaint text stays available for human review. [ENA handbook, chapters 2–6 and appendix B](https://d1w2w5dpazlk1u.cloudfront.net/ENA/pdf/729e51c2-2e61-4a39-ba83-441d729c71d1.pdf)
 - The KATE retrospective study evaluated machine learning and clinical NLP for ESI prediction. The prospective HopScore evaluation studied how nurses used a separate outcomes-based e-triage recommendation. Cairn uses transparent rules for this synthetic exercise. Clinical use requires validation with an emergency department partner, including assessment of undertriage, overtriage and clinician overrides. [KATE study](https://www.jenonline.org/article/S0099176720303767/pdf) · [HopScore evaluation](https://digital.ahrq.gov/sites/default/files/docs/citation/r21hs023641-levin-final-report-2018.pdf)
 
+## Recover a paused demo backend
+
+If wallet sign-in or record access fails after a quiet period, check the Supabase project status. Free projects can pause after seven days of low database activity. Open the project dashboard after a warning, or select **Resume project** if it has already paused. [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
+
+After resuming, sign in with a synthetic test account and open an existing synthetic wallet record. The public pricing page can use its bundled catalog while Supabase is unavailable, so use the wallet to verify recovery.
+
 ## Vercel
 
 Use the **Next.js** preset, repository root, and Node.js 24. The default install and build commands generate the local PDF and OCR assets. Use the Vercel-generated `vercel.app` URL. [Next.js on Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs)
