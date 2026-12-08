@@ -7,6 +7,7 @@ import { LabFindingsForm } from "@/components/wallet/lab-findings-form";
 import { UploadForm } from "@/components/wallet/upload-form";
 import { WalletLink } from "@/components/wallet/wallet-link";
 import { icon } from "@/lib/design/icon";
+import { deleteWalletRecord } from "@/lib/wallet/deletion";
 import { accessDate, hasAccessEnded, isRecordId, recordDate, recordKinds } from "@/lib/wallet/records";
 import { requireWalletSession } from "@/lib/wallet/session";
 import { saveLabFindings } from "@/lib/wallet/lab-actions";
@@ -46,6 +47,24 @@ export default async function RecordDetail({ params, searchParams }: PageProps<"
   if (!record) notFound();
   const owned = record.owner_id === userId;
   const { status } = await searchParams;
+  const deletion = owned && <details className="cairn-disclosure" open={Boolean(record.deleting_at) || String(status).startsWith("delete-")}>
+    <summary>Delete this record</summary>
+    <form action={deleteWalletRecord.bind(null, id)} className="wallet-form">
+      <p>This permanently removes the record, its original file, and any saved lab values.</p>
+      {status === "delete-incomplete" && <p role="alert">Removal is still pending. Submit again to continue.</p>}
+      {status === "delete-unavailable" && <p role="alert">Deletion could not start. Try again later.</p>}
+      {status === "delete-confirm" && <p role="alert">Confirm permanent deletion first.</p>}
+      <label className="wallet-check"><input name="confirm" type="checkbox" value="yes" required /> I want to permanently delete this record.</label>
+      <button className="wallet-button">Permanently delete record</button>
+    </form>
+  </details>;
+  if (record.deleting_at) {
+    return <div className="wallet-flow">
+      <WalletLink className="wallet-back" href="/wallet">Back to my records</WalletLink>
+      <PageTitle>Record deletion pending</PageTitle>
+      {deletion}
+    </div>;
+  }
   const { data: grants, error: grantsError } = await supabase.from("wallet_consents")
     .select("id,recipient_email,purpose,expires_at,revoked_at").eq("record_id", id)
     .order("granted_at", { ascending: false });
@@ -123,6 +142,7 @@ export default async function RecordDetail({ params, searchParams }: PageProps<"
           <ConsentForm action={grant.bind(null, id)} recordTitle={record.title} includesText={Boolean(record.extracted_text)} />
         </details>
       </section>}
+      {deletion}
     </div>
   );
 }

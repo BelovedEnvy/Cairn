@@ -85,7 +85,10 @@ function typoScore(term: string, word: string) {
   return previous[word.length] <= limit ? previous[word.length] : Infinity;
 }
 
-const popularNames = ["dolo 650", "combiflam", "calpol", "crocin advance", "electral"];
+const featuredPacks = [
+  "dolo-650-15", "guide-crocin-advance-pack", "combiflam-20",
+  "guide-telma-pack", "guide-glycomet-gp-pack", "guide-pan-40-pack",
+];
 
 function latestBy<T extends SourcedPrice>(prices: T[], key: (price: T) => string) {
   const latest = new Map<string, T>();
@@ -113,6 +116,13 @@ export function estimatedBand(listings: Pick<SourcedPrice, "price_paise">[]) {
     return Math.round(prices[lower] + (prices[upper] - prices[lower]) * (index - lower));
   }
   return { low: percentile(0.2), typical: percentile(0.5), high: percentile(0.8), count: prices.length };
+}
+
+export const retailSnapshotDays = 14;
+
+export function isFreshRetailSnapshot(observedOn: string, asOf: string) {
+  const age = Date.parse(asOf) - Date.parse(observedOn);
+  return age >= 0 && age <= retailSnapshotDays * 86_400_000;
 }
 
 export function sameFormulation(a: Drug, b: Drug) {
@@ -175,20 +185,34 @@ export function lookupPrices(catalog: Catalog, form?: FormData) {
     const searchable = searchText(text);
     return terms.every(term => includesTerm(searchable, term));
   };
+  function findMatches<T>(rows: T[], describe: (row: T) => string) {
+    const exact = rows.filter(row => matches(describe(row)));
+    if (exact.length || !terms.length) return { rows: exact, fuzzy: false };
+    const scored = rows.map(row => {
+      const searchable = searchText(describe(row));
+      const words = searchable.match(/[a-z]+/g) ?? [];
+      const score = terms.reduce((sum, term) => sum + (includesTerm(searchable, term)
+        ? 0 : Math.min(Infinity, ...words.map(word => typoScore(term, word)))), 0);
+      return { row, score };
+    }).filter(entry => Number.isFinite(entry.score)).sort((a, b) => a.score - b.score);
+    return { rows: scored.filter(entry => entry.score === scored[0].score).map(entry => entry.row), fuzzy: scored.length > 0 };
+  }
 
   if (mode === "procedures") {
     const packages = new Map([...procedureTariffs.procedures, ...catalog.procedures].map(row => [row.id, row]));
     const references = procedureGuide.flatMap(({ category, entries }) =>
       entries.map(reference => ({ ...reference, category })));
     const byId = new Map(references.map(reference => [reference.id, reference]));
-    const procedures = [
+    const allProcedures = [
       ...Array.from(packages.values(), row => ({ id: row.id, name: row.name, reference: byId.get(row.id), package: row })),
       ...references.filter(row => !packages.has(row.id))
         .map(reference => ({ id: reference.id, name: reference.name, reference, package: undefined })),
-    ].filter(row => matches(`${row.name} ${row.package?.code ?? ""} ${row.reference?.name ?? ""} ${row.reference?.category ?? ""}`));
+    ];
+    const { rows: procedures, fuzzy } = findMatches(allProcedures, row =>
+      `${row.name} ${row.package?.code ?? ""} ${row.reference?.name ?? ""} ${row.reference?.category ?? ""}`);
     const procedure = procedures.find(row => row.id === id) ?? procedures[0];
     const groups = Map.groupBy(procedures, row => row.reference?.category ?? "Other catalog procedures");
-    return { mode: "procedures" as const, query, tier, id: procedure?.id ?? "",
+    return { mode: "procedures" as const, query, fuzzy, tier, id: procedure?.id ?? "",
       options: procedures.map(row => ({ id: row.id, label: row.reference?.name ?? row.name })),
       groups: [...procedureGuide.map(group => group.category), "Other catalog procedures"].flatMap(category => {
         const rows = groups.get(category);
@@ -208,32 +232,21 @@ export function lookupPrices(catalog: Catalog, form?: FormData) {
     ...medicineGuide.filter(guide => !pricedNames.has(guide.name.toLowerCase()))
       .map(guide => ({ id: guide.id, guide, drug: undefined })),
   ];
-  const exact = allMedicines.filter(({ drug, guide }) => matches([
+  const { rows: medicines, fuzzy } = findMatches(allMedicines, ({ drug, guide }) => [
     drug?.name, drug?.generic_name, drug?.strength, drug?.pack_quantity, drug?.pack_unit,
-    guide?.name, guide?.ingredients, guide?.category, guide?.strength,
-  ].join(" ")));
-  const scored = exact.length || !terms.length ? [] : allMedicines.map(row => {
-    const searchable = [row.drug?.name, row.drug?.active_ingredient, row.drug?.strength,
-      row.guide?.name, row.guide?.ingredients, row.guide?.strength].join(" ").toLowerCase();
-    const words = searchable.match(/[a-z]+/g) ?? [];
-    const score = terms.reduce((sum, term) => sum + (includesTerm(searchable, term)
-      ? 0 : Math.min(Infinity, ...words.map(word => typoScore(term, word)))), 0);
-    return { row, score };
-  }).filter(entry => Number.isFinite(entry.score)).sort((a, b) => a.score - b.score);
-  const fuzzy = scored.length > 0;
-  const medicines = fuzzy ? scored.filter(entry => entry.score === scored[0].score).map(entry => entry.row) : exact;
+    drug?.active_ingredient, guide?.name, guide?.ingredients, guide?.category, guide?.strength,
+  ].join(" "));
   const selected = medicines.find(row => row.id === id)
-    ?? (!query ? medicines.find(row => (row.drug?.name ?? row.guide?.name)?.toLowerCase() === popularNames[0]) : undefined)
+    ?? (!query ? medicines.find(row => row.id === featuredPacks[0]) : undefined)
     ?? medicines.find(row => row.drug && !row.drug.is_generic) ?? medicines[0];
   const options = medicines.map(({ id, drug, guide }) => ({
     id, category: guide?.category ?? "Other catalog medicines",
-    name: (drug?.name ?? guide?.name ?? "").toLowerCase(),
     label: drug ? `${drug.name} · ${drug.strength} · ${drug.pack_quantity} ${drug.pack_unit}`
       : [guide?.name, guide?.strength].filter(Boolean).join(" · "),
   }));
   const groups = Array.from(Map.groupBy(options, option => option.category), ([category, options]) => ({ category, options }));
-  const popular = popularNames.flatMap(name => {
-    const option = options.find(option => option.name === name);
+  const popular = featuredPacks.flatMap(id => {
+    const option = options.find(option => option.id === id);
     return option ? [option] : [];
   });
   if (selected && !popular.some(option => option.id === selected.id)) {

@@ -21,6 +21,7 @@ export type WalletRecord = RecordInput & {
   created_at: string;
   object_path: string | null;
   ready_at: string | null;
+  deleting_at: string | null;
 };
 
 export type WalletConsent = {
@@ -64,7 +65,11 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
-      finalize_wallet_record: { Args: { p_record: string }; Returns: boolean };
+      verify_wallet_original: { Args: { p_owner: string; p_record: string; p_sha256: string }; Returns: boolean };
+      begin_wallet_record_deletion: { Args: { p_owner: string; p_record: string }; Returns: boolean };
+      finish_wallet_record_deletion: { Args: { p_owner: string; p_record: string }; Returns: boolean };
+      begin_wallet_account_deletion: { Args: { p_owner: string }; Returns: boolean };
+      wallet_account_file_paths: { Args: { p_owner: string }; Returns: string[] };
       save_wallet_lab_results: {
         Args: { p_record: string | null; p_title: string | null; p_findings: LabFinding[] };
         Returns: string;

@@ -16,17 +16,14 @@ export async function finishUpload(
   if (!record.object_path || !record.file_type || record.file_type !== file.type || record.file_sha256 !== digest) {
     throw new Error("Choose the same original file to finish this upload.");
   }
-  const { data: ready, error: before } = await supabase.rpc("finalize_wallet_record", { p_record: record.id });
-  if (before) throw new Error("The upload could not be checked. Try again.");
-  if (ready) return;
-
   const { error: uploadError } = await supabase.storage.from(walletBucket).upload(record.object_path, file, {
     contentType: record.file_type,
     cacheControl: "0",
     upsert: false,
   });
-  const { data: finalized } = await supabase.rpc("finalize_wallet_record", { p_record: record.id });
-  if (!finalized) {
+  const verification = await fetch(`/wallet/${record.id}/verify-upload`, { method: "POST" });
+  if (verification.status === 422) throw new Error("The saved file did not pass verification. Delete this pending record before trying again.");
+  if (!verification.ok) {
     throw new Error(uploadError ? "The original could not be uploaded. Try again." : "The upload could not be confirmed. Try again.");
   }
 }

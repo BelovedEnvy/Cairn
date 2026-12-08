@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { minPasswordLength, type SignUpErrors } from "@/lib/auth/sign-up";
 
 export function SignUpForm({ createAccount }: { createAccount: (previous: SignUpErrors, form: FormData) => Promise<SignUpErrors> }) {
@@ -26,6 +27,8 @@ export function SignUpForm({ createAccount }: { createAccount: (previous: SignUp
           aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={errors.confirmPassword ? "signup-confirm-error" : undefined} />
         {errors.confirmPassword && <span id="signup-confirm-error" className="wallet-error" role="alert">{errors.confirmPassword}</span>}
       </div>
+      <p>Read the <Link className="cairn-link" href="/terms">wallet terms</Link> and <Link className="cairn-link" href="/privacy">privacy policy</Link>.</p>
+      <label className="wallet-check"><input name="walletTerms" type="checkbox" value="yes" required /> I am 18 or older and agree to use the wallet for my own records under these terms.</label>
       {errors.form && <p className="wallet-error" role="alert">{errors.form}</p>}
       <button className="wallet-button wallet-button-primary" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}

@@ -78,6 +78,7 @@ export function UploadForm({ ownerId, pending, labReport = false }: { ownerId: s
         const source = String(form.get("source") ?? "").trim();
         const kind = (labReport ? "report" : String(form.get("kind"))) as RecordKind;
         if (!title || !source || !Object.hasOwn(recordKinds, kind)) throw new Error("Enter a title, type, and source.");
+        if (/[<>]/.test(title)) throw new Error("Use plain text for the record title.");
 
         const fields = "id,file_type,file_sha256,object_path";
         const { data, error: insertError } = await supabase.from("wallet_records").insert({

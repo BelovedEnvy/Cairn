@@ -3,16 +3,15 @@
 import { ChevronDown } from "lucide-react";
 import { useActionState, useState, type ReactNode } from "react";
 import { icon } from "@/lib/design/icon";
-import { parseQuote, priceSearchLimit, quotePosition, type Band, type DrugPrice, type MedicineGuide, type PriceLookup, type Tier } from "@/lib/pricing/compare";
+import { estimatedBand, isFreshRetailSnapshot, parseQuote, priceSearchLimit, quotePosition, retailSnapshotDays, type Band, type DrugPrice, type MedicineGuide, type PriceLookup, type Tier } from "@/lib/pricing/compare";
 import { medicineReference } from "@/lib/pricing/medicine-reference";
 import { cn } from "@/lib/utils";
 import { recordDate } from "@/lib/wallet/records";
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2 });
 const tiers = { X: "Tier I (X)", Y: "Tier II (Y)", Z: "Tier III (Z)" } as const;
-const listingLimit = 3;
 
-type PriceState = { lookup: PriceLookup; bundled: boolean };
+type PriceState = { lookup: PriceLookup; bundled: boolean; asOf: string };
 type MedicineResult = NonNullable<Extract<PriceLookup, { mode: "medicines" }>["result"]>;
 type ProcedureResult = NonNullable<Extract<PriceLookup, { mode: "procedures" }>["result"]>;
 type Listing = Pick<DrugPrice, "id" | "price_paise" | "source" | "source_url" | "observed_on" | "source_note">
@@ -40,7 +39,7 @@ function PriceRows({ rows }: { rows: Listing[] }) {
           <small>Effective {recordDate(row.observed_on)} · <Source url={row.source_url} label={row.source} />{row.source_note && ` · ${row.source_note}`}</small>
         </> : <>
           <strong><Source url={row.source_url} label={row.source} /></strong>
-          <small>{recordDate(row.observed_on)}{row.source_note && ` · ${row.source_note}`}</small>
+          <small>Checked {recordDate(row.observed_on)} · {row.source_note ?? "Listing location and checkout conditions not checked."}</small>
         </>}
       </div>
       <span className="price-amount"><Price value={row.price_paise} /></span>
@@ -57,38 +56,37 @@ function PriceDetails({ label, children }: { label: string; children: ReactNode 
 
 function MedicineInformation({ id, guide }: { id: string; guide?: MedicineGuide }) {
   const reference = medicineReference(id) ?? (guide && medicineReference(guide.id));
-  const prescription = guide?.prescription ?? reference?.prescription;
-  const unavailable = "Information unavailable. Ask your pharmacist.";
+  if (!reference) return <p className="wallet-muted">For medicine instructions and prescription requirements, check the leaflet for this pack or ask a pharmacist.</p>;
   const fields = [
-    ["Common side effects", reference?.effects],
-    ["What to notice or report to your doctor", reference?.response],
-    ["What to avoid or flag", reference?.cautions],
-    ["Key interactions", reference?.interactions],
+    ["Common side effects", reference.effects],
+    ["What to notice or report to your doctor", reference.response],
+    ["What to avoid or flag", reference.cautions],
+    ["Key interactions", reference.interactions],
   ] as const;
   return <PriceDetails label="Medicine information">
     <div>
       <h3 className="font-medium">What it does</h3>
-      <p>{reference?.whatItDoes ?? (guide ? `General use: ${guide.use}.` : unavailable)}</p>
+      <p>{reference.whatItDoes}</p>
       <p className="wallet-muted">This describes the medicine’s general purpose. A doctor decides whether it’s right for you.</p>
     </div>
     <p>This is general reference information, not medical advice. Confirm with your doctor or pharmacist before starting, stopping, or combining medicines.</p>
-    {prescription && <MedicinePrescription status={prescription} ingredients={guide?.ingredients} />}
     <dl className="clinical-stack">
-      {fields.map(([label, value]) => <div key={label}>
+      {fields.flatMap(([label, value]) => value ? [<div key={label}>
         <dt className="font-medium">{label}</dt>
-        <dd>{value ? <ul className="list-disc ps-5">
+        <dd><ul className="list-disc ps-5">
           {value.map(item => <li key={item}>{item}</li>)}
-        </ul> : unavailable}</dd>
-      </div>)}
+        </ul></dd>
+      </div>] : [])}
     </dl>
-    {reference && <div className="clinical-stack">
+    <div className="clinical-stack">
       <p className="wallet-muted">These references may cover individual ingredients or other strengths. Ask your pharmacist about the leaflet for your exact product.</p>
       <ul role="list">
         {reference.sources.map(url => <li key={url}>
           <Source url={url} label={new URL(url).hostname.replace(/^www\./, "")} />
+          {reference.checkedOn && ` · Checked ${recordDate(reference.checkedOn)}`}
         </li>)}
       </ul>
-    </div>}
+    </div>
   </PriceDetails>;
 }
 
@@ -121,56 +119,38 @@ function QuoteCheck({ band, unit, benchmark }: { band: Band | null; unit: string
   </PriceDetails>;
 }
 
-function MedicinePrescription({ status, ingredients }: { status: MedicineGuide["prescription"]; ingredients?: string }) {
-  const scheduleSource = ingredients === "Pregabalin"
-    ? "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2263975&lang=1&reg=1"
-    : "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules%201945_2024%2009.pdf";
-  return <p className="wallet-muted">{status === "unverified"
-      ? "Prescription status unverified. Check the label or ask a pharmacist."
-      : <>This is a prescription medicine in India — obtain it only with a valid prescription from a registered medical practitioner.{" "}
-        <Source url={scheduleSource} label={`Schedule ${status}`} /></>}</p>;
-}
-
-function MedicinePrices({ drug, listings, band, others, ceiling, savings, guide }: MedicineResult & { guide?: MedicineGuide }) {
-  const latestDate = listings.reduce((latest, row) => row.observed_on > latest ? row.observed_on : latest, "");
+function MedicinePrices({ drug, listings, others, ceiling, savings, guide, asOf }: MedicineResult & { guide?: MedicineGuide; asOf: string }) {
+  const fresh = listings.filter(row => isFreshRetailSnapshot(row.observed_on, asOf));
+  const older = listings.filter(row => !isFreshRetailSnapshot(row.observed_on, asOf));
+  const band = estimatedBand(fresh);
   const pack = `${drug.pack_quantity} ${drug.pack_unit}`;
   return <>
     <section className="wallet-panel price-answer">
       <div><h2>{drug.name}</h2><p className="wallet-muted">{drug.active_ingredient} · {drug.strength} · {pack}{drug.manufacturer && ` · ${drug.manufacturer}`}</p></div>
-      <div className="price-highlight">
-        <h3>Estimated normal price</h3>
-        {band ? <>
-          <div className="price-range"><PriceRange band={band} /></div>
-          <p>Typical listing <Price value={band.typical} />. Middle 60% of {band.count} comparable sellers. Snapshot checked {recordDate(latestDate)}.</p>
-        </> : <p>An estimate needs comparable prices from at least three sellers.</p>}
-      </div>
-      {listings.length ? <div>
-        <h3 className="trail-start">Lowest listed pack prices</h3>
-        <p className="wallet-muted">{listings.length > 1 ? "Retail snapshot range " : "One retail snapshot "}
-          <PriceRange band={{ low: listings[0].price_paise, high: listings.at(-1)!.price_paise }} />
-        </p>
-        <PriceRows rows={listings.slice(0, listingLimit)} />
-        {listings.length > listingLimit && <PriceDetails label="Show more listed prices">
-          <PriceRows rows={listings.slice(listingLimit)} />
-        </PriceDetails>}
-      </div> : others.length > 0 ? <div>
-        <h3 className="trail-start">Published price references</h3>
-        <PriceRows rows={others} />
-        <p className="wallet-muted">Retail price unavailable for this pack. Confirm with the pharmacy.</p>
+      {fresh.length ? <div>
+        <div className="price-highlight">
+          <h3>{fresh.length > 1 ? `Compare ${fresh.length} seller listings` : "Single seller listing"}</h3>
+          <div className="price-range"><PriceRange band={{ low: fresh[0].price_paise, high: fresh.at(-1)!.price_paise }} /></div>
+          <p className="wallet-muted">Listed pack prices. Delivery fees and local availability can change your total.</p>
+        </div>
+        <PriceRows rows={fresh} />
+        {band && <p className="wallet-muted">Middle 60% of these listings <PriceRange band={band} />.</p>}
       </div> : <div className="clinical-stack">
-        <p className="trail-start wallet-muted">No verified retail price for this pack. Confirm with the pharmacy.</p>
-        <a className="wallet-button" href="#price-selection">Choose another pack</a>
+        <p className="trail-start wallet-muted">No retail listing checked in the past {retailSnapshotDays} days. Confirm the current price with the pharmacy.</p>
       </div>}
+      {older.length > 0 && <PriceDetails label="Older seller listings">
+        <PriceRows rows={older} />
+      </PriceDetails>}
     </section>
     <section className="price-extras" aria-label="More price details">
       <MedicineInformation id={drug.id} guide={guide} />
-      {listings.length > 0 && others.length > 0 && <PriceDetails label="Offers and published price references">
+      {others.length > 0 && <PriceDetails label="Offers and published price references">
         <PriceRows rows={others} />
       </PriceDetails>}
       {ceiling.length > 0 && <PriceDetails label="NPPA ceiling reference">
         {ceiling.map(row => <p key={row.id}><Price value={row.price_paise} /> per tablet. Recorded {recordDate(row.observed_on)}. {row.source_note} <Source url={row.source_url} label={row.source} /></p>)}
       </PriceDetails>}
-      {savings.length > 0 && <PriceDetails label="Same-formulation price match">
+      {savings.length > 0 && fresh.some(row => row.id === listings[0]?.id) && <PriceDetails label="Same-formulation price match">
         <p className="wallet-muted">Ingredient, strength, form, route, release type, and pack quantity match the published entries.</p>
         <ul role="list" className="price-rows" data-stagger>
           {savings.map(({ drug: match, price, savings: difference }) => <li key={price.id}>
@@ -181,7 +161,7 @@ function MedicinePrices({ drug, listings, band, others, ceiling, savings, guide 
         <p className="wallet-muted">Difference from the lowest listed brand price of <Price value={listings[0].price_paise} />. These figures come from different dates. Current savings depend on the prices available to you.</p>
         <p className="wallet-muted"><Source url="https://www.janaushadhi.gov.in/faq" label="PMBI describes batch quality testing" />. <Source url="https://www.cdsco.gov.in/opencms/opencms/en/bioequi_bioavail/" label="CDSCO explains bioequivalence" />. Product-specific interchangeability is unverified for these matches.</p>
       </PriceDetails>}
-      <QuoteCheck band={band} unit={`one pack of ${pack}`} benchmark={false} />
+      {band && <QuoteCheck band={band} unit={`one pack of ${pack}`} benchmark={false} />}
     </section>
   </>;
 }
@@ -208,7 +188,7 @@ function ProcedurePrices({ procedure, benchmark, tier }: ProcedureResult & { tie
           <p>{tiers[tier]} · Empanelled facility schedule</p>
         </div>
         <div><h3 className="trail-start">Published facility rates</h3><PriceRows rows={benchmark.rates} /></div>
-        <p className="wallet-muted">CGHS rates are reimbursement references for covered care. Private self-pay prices can differ.</p>
+        <p className="wallet-muted">This government schedule is for covered care. For a private self-pay price, ask the hospital for a written quote that lists what the package includes.</p>
       </> : <div className="clinical-stack">
         <p className="trail-start wallet-muted">{pricedProcedure ? "No published rate in the sample for this city tier." : "No price in Cairn’s catalog. Confirm the price with your provider."}</p>
         {pricedProcedure && <a className="wallet-button" href="#price-tier">Choose another city tier</a>}
@@ -238,7 +218,7 @@ export function PriceWorkbench({ initial, readPrices }: {
   initial: PriceState;
   readPrices: (previous: PriceState, form: FormData) => Promise<PriceState>;
 }) {
-  const [{ lookup, bundled }, submit, pending] = useActionState(readPrices, initial);
+  const [{ lookup, bundled, asOf }, submit, pending] = useActionState(readPrices, initial);
   const [expanded, setExpanded] = useState(false);
   const showPopular = lookup.mode === "medicines" && !lookup.query && !expanded;
   const showTier = lookup.mode === "procedures" && Boolean(lookup.result?.procedure.package);
@@ -275,13 +255,14 @@ export function PriceWorkbench({ initial, readPrices }: {
       </form>}
     </section>
     <p className="price-note">Prices in INR. {bundled ? "Showing the bundled catalog." : "Showing the published catalog."} Confirm current prices and availability with the seller or provider.</p>
-    {lookup.mode === "medicines" && lookup.fuzzy
-      && <p className="wallet-muted">Closest matches for “{lookup.query}”. Check the name, ingredient, and strength against your pack.</p>}
+    {lookup.fuzzy && <p className="wallet-muted" role="status">
+      Closest matches for “{lookup.query}”. {lookup.mode === "medicines" ? "Check the name, ingredient, and strength against your pack." : "Check the test or procedure name before using its result."}
+    </p>}
     <p role="status" className="sr-only">{pending ? "Looking up prices" : lookup.result
       ? lookup.mode === "medicines" ? `Prices for ${lookup.result.drug.name}` : `Selected ${lookup.result.procedure.name}`
       : lookup.mode === "medicines" && lookup.guide ? `Selected ${lookup.guide.name}` : "No matching source data"}</p>
     <div className="price-flow" aria-busy={pending}>
-      {lookup.mode === "medicines" && lookup.result ? <MedicinePrices key={lookup.id} {...lookup.result} guide={lookup.guide} />
+      {lookup.mode === "medicines" && lookup.result ? <MedicinePrices key={lookup.id} {...lookup.result} guide={lookup.guide} asOf={asOf} />
         : lookup.mode === "medicines" && lookup.guide ? <section className="wallet-panel price-answer">
           <div><h2>{lookup.guide.name}</h2><p className="wallet-muted">{[lookup.guide.ingredients, lookup.guide.strength].filter(Boolean).join(" · ")}</p></div>
           <p className="wallet-muted">No verified pack price in Cairn. Confirm the exact pack and price with a pharmacy.</p>

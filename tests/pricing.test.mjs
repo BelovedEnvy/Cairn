@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { estimatedBand, genericSavings, lookupPrices, parseQuote, procedureBenchmark, quotePosition, retailListings } from "../lib/pricing/compare.ts";
+import { estimatedBand, genericSavings, isFreshRetailSnapshot, lookupPrices, parseQuote, procedureBenchmark, quotePosition, retailListings } from "../lib/pricing/compare.ts";
 
 test("the procedure guide adds 100 grouped explanations and keeps prices scoped to existing packages", async () => {
   const catalog = JSON.parse(await readFile(new URL("../lib/pricing/catalog.json", import.meta.url), "utf8"));
@@ -24,6 +24,10 @@ test("the procedure guide adds 100 grouped explanations and keeps prices scoped 
   assert.equal(priced.procedure.package.code, "LB012");
   assert.ok(priced.procedure.reference);
   assert.equal(priced.benchmark.low, 25500);
+  form.set("query", "hemogarm");
+  const corrected = lookupPrices(catalog, form);
+  assert.equal(corrected.fuzzy, true);
+  assert.equal(corrected.result.procedure.id, "lb012");
 });
 
 test("retail ranking uses the latest unconditional observation per seller for the exact product", () => {
@@ -90,17 +94,17 @@ test("price lookup accepts only catalog selections and keeps sourced details wit
   query.set("price_paise", "1");
   const medicine = lookupPrices(catalog, query);
   assert.equal(medicine.id, "dolo-650-15");
-  assert.deepEqual(medicine.result.listings.map(row => row.price_paise), [2647, 2841, 3010]);
-  assert.deepEqual(medicine.result.others.map(row => row.id), ["dolo-netmeds-nov29", "dolo-pharmeasy-nov29"]);
+  assert.deepEqual(medicine.result.listings.map(row => row.price_paise), [2647, 2744, 2841, 2970, 3200]);
+  assert.deepEqual(medicine.result.others.map(row => row.source).sort(), ["Apollo Pharmacy", "Netmeds", "PharmEasy"]);
   assert.deepEqual(medicine.result.ceiling.map(row => row.id), ["nppa-650"]);
   assert.deepEqual(medicine.result.savings.map(row => row.price.id), ["pm-650"]);
 
   query.set("query", "Combiflam");
   const combiflam = lookupPrices(catalog, query).result;
   assert.equal(combiflam.drug.pack_quantity, 20);
-  assert.deepEqual(combiflam.listings.map(row => row.price_paise), [5900]);
+  assert.deepEqual(combiflam.listings.map(row => row.price_paise), [5182, 5810, 6300]);
   assert.deepEqual(combiflam.others.map(row => row.price_paise), [4251, 5113]);
-  assert.equal(combiflam.band, null);
+  assert.equal(combiflam.band.count, 3);
   assert.deepEqual(combiflam.savings, []);
 
   query.set("query", "' OR 1=1 --".repeat(20));
@@ -114,6 +118,12 @@ test("price lookup accepts only catalog selections and keeps sourced details wit
   assert.deepEqual(lookupPrices(catalog, query).result.benchmark.rates.map(row => row.price_paise), [210400, 247500, 247500]);
   query.set("tier", "invalid");
   assert.equal(lookupPrices(catalog, query).tier, "X");
+});
+
+test("retail freshness includes the boundary but excludes older, future and invalid dates", () => {
+  for (const [checked, expected] of [["2026-11-24", true], ["2026-11-23", false], ["2026-12-08", true], ["2026-12-09", false], ["", false]]) {
+    assert.equal(isFreshRetailSnapshot(checked, "2026-12-08"), expected);
+  }
 });
 const catalog = JSON.parse(await readFile(new URL("../lib/pricing/catalog.json", import.meta.url), "utf8"));
 test("medicine search corrects spelling without changing numeric strengths", () => {
@@ -136,7 +146,16 @@ test("medicine search corrects spelling without changing numeric strengths", () 
 
 test("medicine catalog offers a short default list and preserves prescription and procedure references", () => {
   const start = lookupPrices(catalog);
-  assert.ok(start.popular.length <= 5);
+  const checked = "2026-12-08";
+  assert.deepEqual(start.popular.map(pack => pack.id), [
+    "dolo-650-15", "guide-crocin-advance-pack", "combiflam-20",
+    "guide-telma-pack", "guide-glycomet-gp-pack", "guide-pan-40-pack",
+  ]);
+  for (const [index, pack] of start.popular.entries()) {
+    const listings = retailListings(pack.id, catalog.drug_prices).filter(row => row.observed_on === checked);
+    assert.equal(listings.length, [5, 5, 3, 5, 3, 2][index], pack.id);
+    assert.ok(listings.every(row => row.source_note && new URL(row.source_url).protocol === "https:"));
+  }
   assert.ok(start.options.length >= 123);
   const form = new FormData();
   form.set("query", "Pregabid");

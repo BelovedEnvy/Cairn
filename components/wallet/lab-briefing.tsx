@@ -28,6 +28,12 @@ export function LabBriefing({ findings }: { findings: LabFinding[] }) {
       <section className="wallet-flow">
         <h3>What to discuss with your doctor</h3>
         <p>Values outside the range can have many causes. Bring your original report and mention any symptoms, even if your results are within the reported limits.</p>
+        <ul className="list-disc ps-5">
+          {low.length + high.length > 0 && <li>Which results outside the printed limits matter for me, and why?</li>}
+          {unchecked.length > 0 && <li>Can we confirm the units and reference limits for the results the wallet could not compare?</li>}
+          <li>How does this report compare with my earlier results?</li>
+          <li>What follow-up, if any, do I need, and when?</li>
+        </ul>
         <p>This is general guidance to help you understand your report. It is not a diagnosis. Discuss your results with your doctor, who can interpret them in context.</p>
         <p><a className="wallet-back" rel="noreferrer" href="https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/">MedlinePlus guide to lab results</a></p>
       </section>

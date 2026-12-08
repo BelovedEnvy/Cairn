@@ -14,14 +14,10 @@ const paths = [
     label: "Open your records",
     description: "Sign in to add, view, or share your private health records.",
   },
-  {
-    id: "review", href: "/clinical-demo",
-    label: "See a clinical review demo",
-    description: "See flagged differences between fictional records and read the source notes.",
-  },
 ] as const;
 
-export default function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const { status } = await searchParams;
   return (
     <main className="home-entry">
       <div className="home-entry__content">
@@ -29,7 +25,8 @@ export default function Home() {
           <p className="cairn-wordmark">Cairn</p>
           <div className="home-entry__statement">
             <h1>Your records. Published prices.</h1>
-            <p>Keep your own health records, compare health prices in India, and try a fictional review that shows where a clinician’s judgment is needed.</p>
+            <p>Keep your health records private and look up published health prices in India.</p>
+            {status === "account-deleted" && <p role="status">Wallet account deleted.</p>}
           </div>
         </header>
 
@@ -40,10 +37,10 @@ export default function Home() {
               const PathLink = href === "/wallet" ? WalletLink : Link;
               return (
                 <li key={id}>
-                  <PathLink href={href} className="home-entry__card" aria-labelledby={`${id}-label`} aria-describedby={`${id}-description`}>
+                  <PathLink href={href} className="home-entry__card">
                     {id === "prices" && <ArrowRight {...icon} className="home-entry__arrow" aria-hidden="true" />}
-                    <span className="home-entry__label" id={`${id}-label`}>{label}</span>
-                    <span className="home-entry__description" id={`${id}-description`}>{description}</span>
+                    <span className="home-entry__label">{label}</span>
+                    <span className="home-entry__description">{description}</span>
                   </PathLink>
                 </li>
               );
@@ -52,7 +49,8 @@ export default function Home() {
         </nav>
 
         <footer className="home-entry__note">
-          <p>Cairn surfaces information and flags. A qualified clinician always confirms clinical decisions.</p>
+          <p>Fictional clinical demos</p>
+          <Link className="home-entry__demo cairn-link" href="/clinical-demo">Review sample records</Link>
           <Link className="home-entry__demo cairn-link" href="/triage">Try the triage demo</Link>
         </footer>
       </div>

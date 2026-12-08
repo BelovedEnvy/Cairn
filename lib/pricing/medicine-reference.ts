@@ -6,9 +6,37 @@ type MedicineReference = {
   cautions: readonly string[] | null;
   interactions: readonly string[] | null;
   sources: readonly string[];
+  checkedOn?: string;
 };
 
 const references: Readonly<Record<string, MedicineReference>> = {
+  levothyroxine: {
+    whatItDoes: "Replaces thyroid hormone when your thyroid does not make enough.",
+    effects: ["Headache, sweating and trouble sleeping can occur, especially if the dose is too high."],
+    response: ["Tell your doctor or pharmacist about persistent side effects. Get urgent help for serious symptoms such as a new irregular heartbeat or difficulty breathing."],
+    cautions: ["Food and drinks containing caffeine can affect absorption. Ask your pharmacist how to time your exact product."],
+    interactions: ["Ask a pharmacist to check calcium, iron, antacids, and medicines such as omeprazole or carbamazepine."],
+    sources: ["https://www.nhs.uk/medicines/levothyroxine/"],
+    checkedOn: "2026-12-08",
+  },
+  cetirizine: {
+    whatItDoes: "Reduces allergy symptoms by blocking a signal called histamine.",
+    effects: ["Sleepiness, headache and dry mouth can occur."],
+    response: ["Ask a pharmacist about side effects that persist. Get urgent help for trouble breathing or swelling of the mouth or throat."],
+    cautions: ["Avoid driving or operating machinery if you feel sleepy or dizzy."],
+    interactions: ["Ask a pharmacist to check other medicines that cause drowsiness, dry mouth or trouble passing urine."],
+    sources: ["https://www.nhs.uk/medicines/cetirizine/", "https://www.nhs.uk/medicines/cetirizine/side-effects-of-cetirizine/", "https://www.nhs.uk/medicines/cetirizine/taking-cetirizine-with-other-medicines-and-herbal-supplements/"],
+    checkedOn: "2026-12-08",
+  },
+  azithromycin: {
+    whatItDoes: "An antibiotic used for certain bacterial infections.",
+    effects: ["Nausea, diarrhoea and changes in taste can occur."],
+    response: ["Seek urgent advice for a new irregular heartbeat or severe diarrhoea that contains blood or mucus."],
+    cautions: ["Avoid driving or using machinery if you feel dizzy or unusually tired."],
+    interactions: ["Ask a pharmacist to check antacids, blood thinners and medicines that can affect heart rhythm, such as amiodarone."],
+    sources: ["https://www.nhs.uk/medicines/azithromycin/about-azithromycin/", "https://www.nhs.uk/medicines/azithromycin/side-effects-of-azithromycin/", "https://www.nhs.uk/medicines/azithromycin/taking-azithromycin-with-other-medicines-and-herbal-supplements/"],
+    checkedOn: "2026-12-08",
+  },
   "paracetamol": {
     whatItDoes: "Paracetamol relieves pain and lowers fever.",
     effects: ["Side effects are uncommon at recommended doses."],
@@ -151,6 +179,9 @@ export function medicineReference(id: string): MedicineReference | undefined {
   const key = id === "combiflam-20" ? "ibuprofen-paracetamol"
     : ["dolo-650-15", "paracetamol-650-15", "paracetamol-500-10", "guide-dolo-650", "guide-crocin-advance"].includes(id)
       ? "paracetamol"
+      : ["guide-thyronorm", "guide-eltroxin"].includes(id) ? "levothyroxine"
+      : ["guide-cetzine", "guide-okacet"].includes(id) ? "cetirizine"
+      : id === "guide-azithral-500" ? "azithromycin"
       : id === "guide-omez" ? "omeprazole"
       : id === "guide-pan-40" ? "pantoprazole"
       : id === "guide-combiflam" ? "ibuprofen-paracetamol"

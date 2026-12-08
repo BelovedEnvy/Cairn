@@ -19,6 +19,7 @@ async function createAccount(_previous: SignUpErrors, form: FormData): Promise<S
   if (!(form instanceof FormData)) return { form: failed };
   const input = readSignUp(form);
   if ("errors" in input) return input.errors;
+  if (form.get("walletTerms") !== "yes") return { form: "Confirm that you are 18 or older and agree to the wallet terms." };
 
   const { url, key } = getSupabaseConfig();
   // Password sign-in establishes the session. Sign-up never persists a session,
@@ -27,7 +28,10 @@ async function createAccount(_previous: SignUpErrors, form: FormData): Promise<S
     auth: { flowType: "pkce", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: (resource, init) => fetch(resource, { ...init, cache: "no-store" }) },
   });
-  const { error } = await supabase.auth.signUp(input.credentials).catch(() => ({ error: { code: "unavailable" } }));
+  const { error } = await supabase.auth.signUp({
+    ...input.credentials,
+    options: { data: { wallet_terms_self_attestation: "2026-12-08" } },
+  }).catch(() => ({ error: { code: "unavailable" } }));
   switch (signUpOutcome(error)) {
     case "received": redirect("/sign-in?status=signup");
     case "throttled": return { form: "Too many sign-up requests. Wait a few minutes before trying again." };

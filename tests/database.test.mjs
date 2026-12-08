@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
@@ -11,6 +11,7 @@ async function openDatabase() {
     await db.exec(`
       create role anon;
       create role authenticated;
+      create role service_role bypassrls;
       create schema auth;
       create schema storage;
       create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, deleted_at timestamptz, is_sso_user boolean not null default false);
@@ -195,6 +196,59 @@ test("wallet uploads grant read-only access to the confirmed recipient until exp
     await assert.rejects(db.query("select * from public.wallet_lab_results"), { code: "42501" });
     await assert.rejects(saveLab(record), { code: "42501" });
     assert.equal(await see("storage.objects"), 0);
+
+    await db.exec("reset role");
+    const legacy = "10000000-0000-4000-8000-000000000004";
+    await db.query("insert into public.wallet_records (id, owner_id, title) values ($1, $2, $3)",
+      [legacy, owner, "<script>legacy title</script>"]);
+    await db.exec(await readFile(new URL("../supabase/migrations/20261208000000_wallet_lifecycle.sql", import.meta.url), "utf8"));
+    assert.deepEqual((await db.query(`
+      select relname from pg_class where relnamespace = 'public'::regnamespace
+        and relkind = 'r' and not relrowsecurity
+    `)).rows, []);
+    await asUser(owner);
+    await assert.rejects(finalize(record), { code: "42883" });
+    await assert.rejects(db.query("select public.verify_wallet_original($1, $2, repeat('a',64))", [owner, record]), { code: "42501" });
+    await assert.rejects(db.query("insert into public.wallet_records (title) values ($1)", ["<script>synthetic</script>"]), { code: "23514" });
+    const pending = "10000000-0000-4000-8000-000000000003";
+    await prepare(pending);
+    await upload(`${owner}/${pending}`);
+    assert.equal(await see("storage.objects"), 2);
+    await grant();
+
+    await db.exec("reset role; set role service_role");
+    assert.deepEqual((await db.query("select public.begin_wallet_record_deletion($1, $2) as started", [owner, legacy])).rows, [{ started: true }]);
+    assert.deepEqual((await db.query("select public.finish_wallet_record_deletion($1, $2) as removed", [owner, legacy])).rows, [{ removed: true }]);
+    assert.deepEqual((await db.query("select public.verify_wallet_original($1, $2, repeat('b',64)) as ready", [owner, pending])).rows, [{ ready: false }]);
+    assert.deepEqual((await db.query("select public.verify_wallet_original($1, $2, repeat('a',64)) as ready", [owner, pending])).rows, [{ ready: true }]);
+    const remove = () => db.query("select public.finish_wallet_record_deletion($1, $2) as removed", [owner, record]);
+    assert.deepEqual((await db.query("select public.begin_wallet_record_deletion($1, $2) as started", [other, record])).rows, [{ started: false }]);
+    await db.query("select public.begin_wallet_record_deletion($1, $2)", [owner, record]);
+    assert.deepEqual((await remove()).rows, [{ removed: false }]);
+    await asUser(recipient);
+    assert.equal(await see("public.wallet_records"), 0);
+    assert.equal(await see("public.wallet_lab_results"), 0);
+    assert.equal(await see("public.wallet_consents"), 0);
+    assert.equal(await see("storage.objects"), 0);
+    await db.exec("reset role");
+    // Simulates the Storage API deleting the object. Application code never deletes from storage.objects.
+    await db.query("delete from storage.objects where name = $1", [`${owner}/${record}`]);
+    await db.exec("set role service_role");
+    assert.deepEqual((await remove()).rows, [{ removed: true }]);
+    await db.query("select public.begin_wallet_account_deletion($1)", [owner]);
+    assert.deepEqual((await db.query("select public.wallet_account_file_paths($1) as name", [owner])).rows,
+      [pending, sibling].sort().map(id => ({ name: `${owner}/${id}` })));
+    await asUser(owner);
+    await assert.rejects(prepare(record), { code: "42501" });
+    await assert.rejects(upload(`${owner}/${pending}`), { code: "42501" });
+    assert.equal(await see("public.wallet_lab_results"), 0);
+    assert.equal(await see("public.wallet_consents"), 0);
+    await db.exec("reset role");
+    await db.query("delete from storage.objects where split_part(name, '/', 1) = $1", [owner]);
+    await db.query("delete from auth.users where id = $1", [owner]);
+    assert.equal(await see("public.wallet_records"), 0);
+    assert.equal(await see("storage.objects"), 0);
+    assert.equal(await see("public.wallet_account_deletions"), 0);
   } finally {
     await db.close();
   }
@@ -209,7 +263,15 @@ test("the public pricing migration matches the dated sample and gives clients re
     await db.exec(await readFile(new URL("../supabase/migrations/20261129000000_expand_price_catalog.sql", import.meta.url), "utf8"));
     await db.exec(await readFile(new URL("../supabase/migrations/20261129010000_pharmacy_price_snapshots.sql", import.meta.url), "utf8"));
     await db.exec(await readFile(new URL("../supabase/migrations/20261129030000_expand_pharmacy_snapshots.sql", import.meta.url), "utf8"));
+    const migrations = new URL("../supabase/migrations/", import.meta.url);
+    for (const file of (await readdir(migrations)).filter(name => name.endsWith("_refresh_pharmacy_prices.sql")).sort()) {
+      await db.exec(await readFile(new URL(file, migrations), "utf8"));
+    }
     const catalog = JSON.parse(await readFile(data, "utf8"));
+    assert.equal((await db.query(`
+      select count(*)::int as total from pg_class
+      where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity
+    `)).rows[0].total, 0);
     await db.exec("set role anon");
     for (const table of ["drugs", "drug_prices", "procedures", "procedure_prices"]) {
       const { rows } = await db.query(`select to_jsonb(${table}) as item from public.${table} order by id`);

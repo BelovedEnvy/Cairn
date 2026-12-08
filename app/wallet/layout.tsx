@@ -24,6 +24,7 @@ export default async function WalletLayout({ children }: LayoutProps<"/wallet">)
             <WalletLink href="/wallet">My records</WalletLink>
             <WalletLink href="/wallet/clinical">Clinical timeline</WalletLink>
             <WalletLink href="/wallet/shared">Shared with me</WalletLink>
+            <WalletLink href="/wallet/account">Account</WalletLink>
             <Link href="/prices">Prices</Link>
           </nav>
           <form action={signOut}><button className="wallet-text-button">Sign out</button></form>

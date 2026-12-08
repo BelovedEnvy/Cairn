@@ -10,7 +10,8 @@ async function signIn(form: FormData) {
   if (!isSupabaseConfigured()) redirect("/sign-in");
   const email = form.get("email");
   const password = form.get("password");
-  if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+  if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password
+    || email.length > 254 || password.length > 1024) {
     redirect("/sign-in?status=invalid");
   }
   const supabase = await createClient();
@@ -32,7 +33,7 @@ export default async function SignIn({ searchParams }: PageProps<"/sign-in">) {
           </div>}
           <form className="wallet-form" action={signIn}>
             <label>Email <input autoComplete="username" name="email" type="email" required maxLength={254} /></label>
-            <label>Password <input autoComplete="current-password" name="password" type="password" required /></label>
+            <label>Password <input autoComplete="current-password" name="password" type="password" required maxLength={1024} /></label>
             {status === "invalid" && <p role="alert" className="wallet-error">Sign-in failed. Check your email and password.</p>}
             <button className="wallet-button wallet-button-primary">Sign in</button>
           </form>

@@ -19,6 +19,7 @@ Cairn is a patient-owned health wallet with a public price comparison tool. Add 
 - Use parameterized queries, typed Supabase query builders, or RPC arguments. Never interpolate user input into SQL.
 - Keep record files in private Storage under the authenticated user's UUID. Use opaque object names. Serve shared originals through authenticated downloads that check consent on each request. Keep sensitive data out of URLs, logs, analytics, test fixtures, and Graphify corpora.
 - Make schema changes through versioned migrations. Handle Storage cleanup explicitly for account and record deletion.
+- Treat new uploads as pending until a server check verifies the stored file signature, size, and fingerprint. Remove originals through the Storage API before hard deletion of record or account rows. Keep the maintenance key on the server.
 
 ## Design system
 
