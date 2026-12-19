@@ -54,6 +54,8 @@ Cairn is a patient-owned health wallet with a public price comparison tool. Add 
 
 Schema changes live in `supabase/migrations/`. Deployment settings and environment variable names are documented in `README.md`.
 
+For a production database release, identify the exact target and dry-run its pending migrations. Verify the migration history, RLS, private wallet bucket, and existing data counts before and after applying them. The wallet lifecycle migration replaces the old upload function, so an older application deployment cannot finalize uploads against the updated schema. Record the deployed revision and verification scope in the README.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

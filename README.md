@@ -134,6 +134,13 @@ The database tests run the migrations in PGlite with pgvector and minimal Auth a
 
 For hosted verification with two synthetic accounts, record the Git revision and Vercel deployment URL. Confirm fresh sign-up email and login, upload and original download, saving a lab report, recipient denial before consent, access after consent and denial after revoke and expiry. Verify signed URL creation fails with a recipient session. Delete a synthetic record and account, and check the active database rows and files are gone. Use each user's token with the public browser key when checking access, since the Supabase administrator view bypasses RLS.
 
+### Production release, 2026-12-19
+
+- [Production Cairn](https://cairn-six-neon.vercel.app/) serves application commit `075c584` on Vercel deployment `dpl_AJQ3PcPoAdL8232crk9cPQNDEXyi`. Production Supabase has all 12 migrations through `20261208020000`. The wallet bucket is private and RLS remains enabled on the application tables and storage objects.
+- The isolated [staging preview](https://cairn-nguiekfyy-yourstruelyenvy-3735s-projects.vercel.app) passed two genuine email confirmations and sign-ins, hosted upload verification, lab-value persistence and display, original download, consent denial and grant, owner-only structured lab values, revocation, expiry, record and account deletion, and anonymous access denial. Login throttling triggered after 33 failed requests using a deleted synthetic address. Final staging inspection found no remaining synthetic accounts, records, lab values, consents or files.
+- Production smoke checks confirmed public pages, the configured operator contact, anonymous wallet redirect, and no production maintenance key in scanned public client assets. The signed-in tests ran against staging.
+- The wallet lifecycle migration removes the legacy `finalize_wallet_record` function. The previous application release cannot finalize uploads against the new schema. Coordinate any rollback with the database migration and keep the production and preview maintenance credentials separate.
+
 ## Graphify
 
 The PyPI package is `graphifyy` and its executable is `graphify`. Install it separately with `uv tool install graphifyy`. Use `uv tool install 'graphifyy[sql]'` to include the migration parser. Run a structural refresh from the project root with `graphify extract . --code-only` and generate the report and HTML with `graphify cluster-only . --no-label`. Generated artifacts are in `graphify-out/`. [Graphify upstream](https://github.com/Graphify-Labs/graphify)
