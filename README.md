@@ -70,6 +70,8 @@ The seeded dated prices are in `lib/pricing/catalog.json` and the pricing migrat
 
 ### Refresh pharmacy listings
 
+The catalog loader reads each table in pages and checks the total row count. If a page fails or the count changes during a read, Cairn uses the bundled dated catalog for the entire lookup.
+
 Open each seller's actual listing. Check the brand, ingredient, strength, release type and pack size against the catalog. Record the public price you can see, the date you opened the listing, the delivery city if known, and checkout exclusions or offer conditions. If a seller only shows a coupon price, use `conditional`. Keep scheme prices and statutory ceilings in their existing categories. A search preview cannot stand in for a listing.
 
 Collect reviewed rows in a JSON file outside the repository. Each row uses `pack` (catalog product ID), `seller`, `url`, `checked` (India calendar date as YYYY-MM-DD), `pricePaise` (integer), `kind` (`retail` or `conditional`), `location`, and `conditions`. Run `node scripts/refresh-price-snapshots.mjs <file> <14-digit-migration-version>`. Review the generated migration and bundled file together and run `npm test` for database parity. Use a new version later than the existing migrations. Running the same batch again adds no duplicates.
